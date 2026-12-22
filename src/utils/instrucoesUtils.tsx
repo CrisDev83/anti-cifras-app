@@ -1,0 +1,97 @@
+// src/utils/instrucoesUtils.tsx
+import React from 'react';
+
+export function obterInstrucaoDinamica(
+  exercicioAtual: any, 
+  etapaSelecionada: number, 
+  noAtivo: string, 
+  rotuloAlvo: string,
+  eMundoDois: boolean = false
+) {
+  const noLower = noAtivo.toLowerCase();
+
+  // 1. Instrução específica para a Etapa 3 de Altura (Mundo 1 / Geral)
+  if (noLower.includes('altura') && etapaSelecionada === 3 && !eMundoDois) {
+    const direcaoTexto = (exercicioAtual?.alvo === 'AGUDA' || exercicioAtual?.alvo === 'ASCENDENTE') 
+      ? 'GRAVE -> AGUDO' 
+      : 'AGUDO -> GRAVE';
+      
+    return (
+      <>
+        Ouça os dois sons. Qual deles faz o movimento{' '}
+        <span className="text-primary font-bold">{direcaoTexto}</span>?
+      </>
+    );
+  }
+
+  // 2. Instrução específica para a Etapa 3 de Duração (Sequência Rítmica)
+  if (noLower.includes('dura') && etapaSelecionada === 3 && !eMundoDois) {
+    return (
+      <>
+        Ouça os dois sons. Qual deles possui a sequência{' '}
+        <span className="text-primary font-bold">{rotuloAlvo}</span>?
+      </>
+    );
+  }
+
+  // 3. Instrução específica para a Etapa 3 de Intensidade, Timbre e Densidade
+  if ((noLower.includes('intensidade') || noLower.includes('timbre') || noLower.includes('densidade')) && etapaSelecionada === 3 && !eMundoDois) {
+    return (
+      <>
+        Ouça os dois sons. Qual deles corresponde a{' '}
+        <span className="text-primary font-bold">{rotuloAlvo}</span>?
+      </>
+    );
+  }
+
+  // 4. Regras específicas para o Mundo 2
+  if (eMundoDois) {
+    switch (noAtivo) {
+      case 'ritmo':
+        if (etapaSelecionada === 2) {
+          return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">RITMO</span>?</>;
+        }
+        if (etapaSelecionada === 3) {
+          return <>Ouça os dois sons. Qual deles apresenta a <span className="text-primary font-bold">VARIAÇÃO RÍTMICA</span>?</>;
+        }
+        return <>Ouça os dois sons. Qual deles é um <span className="text-primary font-bold">SOM PERCUSSIVO</span>?</>;
+      case 'melodia':
+        if (etapaSelecionada === 2) {
+          return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">MELODIA</span>?</>;
+        }
+        if (etapaSelecionada === 3) {
+          return <>Ouça os dois sons. Qual deles apresenta a <span className="text-primary font-bold">VARIAÇÃO MELÓDICA</span>?</>;
+        }
+        return <>Ouça os dois sons. Qual deles é uma <span className="text-primary font-bold">NOTA SÓ</span>?</>;
+      case 'harmonia':
+        if (etapaSelecionada === 2) {
+          return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">HARMONIA</span>?</>;
+        }
+        if (etapaSelecionada === 3) {
+          return <>Ouça os dois sons. Qual deles apresenta a <span className="text-primary font-bold">VARIAÇÃO HARMÔNICA</span>?</>;
+        }
+        return <>Ouça os dois sons. Qual deles traz <span className="text-primary font-bold">VÁRIAS NOTAS JUNTAS</span>?</>;
+      default:
+        return <>Ouça os dois sons e escolha a resposta correta.</>;
+    }
+  }
+
+  // 5. Regra geral para Altura, Duração e Intensidade nas etapas 2 ou 3
+  if ((noLower.includes('altura') || noLower.includes('dura') || noLower.includes('intensidade')) && (etapaSelecionada === 2 || etapaSelecionada === 3)) {
+    return (
+      <>
+        Ouça os dois sons. Qual deles possui o som mais{' '}
+        <span className="text-primary font-bold">{rotuloAlvo}</span>?
+      </>
+    );
+  }
+
+  // 6. Fallback final / Instrução padrão
+  return (
+    <>
+      Ouça os dois sons. Qual deles{' '}
+      {noLower.includes('timbre') || noLower.includes('densidade') ? 'é o som' : 'possui o som mais'}{' '}
+      <span className="text-primary font-bold">{rotuloAlvo}</span>?
+    </>
+  );
+}

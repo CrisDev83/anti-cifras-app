@@ -3,7 +3,11 @@ import { playSound, stopCurrentAudio } from '@/utils/audioPlayer';
 import { buscarExerciciosParaNo } from '@/utils/ajudaMundo1';
 import { fetchWorld2Exercises } from '@/utils/ajudaMundo2';
 
-export function useSessaoExercicio(noAtivo: string, mundoAtual: string, etapaSelecionada: number = 1) {
+export function useSessaoExercicio(
+  noAtivo: string, 
+  mundoAtual: string, 
+  etapaSelecionada: number = 1, 
+  aoConcluirEtapa?: (noId: string, etapa: number) => void ) {
   const [exerciciosEtapa, setExerciciosEtapa] = useState<any[]>([]);
   const [indiceAtual, setIndiceAtual] = useState(0);
   const [opcaoSelecionada, setOpcaoSelecionada] = useState<string | null>(null);
@@ -48,6 +52,13 @@ export function useSessaoExercicio(noAtivo: string, mundoAtual: string, etapaSel
     setIndiceAtual(0);
     setOpcaoSelecionada(null);
   }, [noAtivo, mundoAtual, etapaSelecionada]);
+
+  // Efeito corretor: Regista a conclusão da etapa assim que o modal de conclusão é ativado
+    useEffect(() => {
+      if (mostrarModalConclusao && aoConcluirEtapa) {
+        aoConcluirEtapa(noAtivo, etapaSelecionada);
+      }
+    }, [mostrarModalConclusao, noAtivo, etapaSelecionada, aoConcluirEtapa]);
 
   const exercicioAtual = exerciciosEtapa[indiceAtual];
 

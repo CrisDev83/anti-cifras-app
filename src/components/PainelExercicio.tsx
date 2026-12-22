@@ -1,27 +1,49 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { ModeloEtapaCompleta } from '@/components/ModeloEtapaCompleta';
 import { useSessaoExercicio } from '@/hooks/useSessaoExercicio';
-import { obterRotuloAlvo, obterRotuloOpcao } from '@/utils/ajudaMundo1';
-import { getWorld2TargetLabel, getWorld2OptionLabel } from '@/utils/ajudaMundo2';
+import { obterRotuloOpcao } from '@/utils/ajudaMundo1';
+import { getWorld2OptionLabel } from '@/utils/ajudaMundo2';
+import { PropsPainelExercicio } from '@/components/exercicio/exercicio.types';
+import { useEtapaAtiva } from '@/hooks/useEtapaAtiva';
+import { calcularRotuloAlvo } from '@/utils/rotulosUtils';
+import { obterInstrucaoDinamica } from '@/utils/instrucoesUtils';
 
-interface PropsPainelExercicio {
-  noAtivo: string;
-  mundoAtual?: 'mundo1' | 'mundo2';
-  aoConcluirEtapa?: (noId: string, etapa: number) => void;
-}
+// Em modo de teste, limpa o amarelo das etapas ao recarregar a página
+const LIMPAR_ETAPAS_AO_RECARREGAR = true;
 
 export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtapa }: PropsPainelExercicio) {
-  // 1. Estado para a etapa selecionada no seletor (E1, E2 ou E3)
-  const [etapaSelecionada, setEtapaSelecionada] = useState<number>(1);
-
-  // Redefine para a Etapa 1 sempre que o mundo ou o nó ativo mudar
-  useEffect(() => {
-    setEtapaSelecionada(1);
-  }, [mundoAtual, noAtivo]);
+  // 1. Estado e lógica da etapa geridos pelo hook modular
+  const { etapaSelecionada, setEtapaSelecionada } = useEtapaAtiva(noAtivo, mundoAtual);
 
   const eMundoDois = mundoAtual === 'mundo2';
+
+  // Etapas concluídas neste nó (visual amarelo, sem bloquear refazer)
+  const chaveEtapasConcluidas = `anticifras_etapas_concluidas_${mundoAtual}_${noAtivo}`;
+  const [etapasConcluidas, setEtapasConcluidas] = useState<number[]>([]);
+
+  useEffect(() => {
+    try {
+      if (LIMPAR_ETAPAS_AO_RECARREGAR) {
+        localStorage.removeItem(chaveEtapasConcluidas);
+        setEtapasConcluidas([]);
+        return;
+      }
+
+      const salvo = localStorage.getItem(chaveEtapasConcluidas);
+      if (salvo) {
+        const parsed = JSON.parse(salvo);
+        if (Array.isArray(parsed)) {
+          setEtapasConcluidas(parsed.filter((n) => typeof n === 'number'));
+          return;
+        }
+      }
+    } catch {
+      // ignora erro de storage
+    }
+    setEtapasConcluidas([]);
+  }, [chaveEtapasConcluidas]);
 
   // Passamos a etapaSelecionada para o hook saber qual etapa carregar
   const {
@@ -38,139 +60,53 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
     tocarSom,
     aoVerificar,
     aoReiniciarEtapa
-  } = useSessaoExercicio(noAtivo, mundoAtual, etapaSelecionada);
-
-  // Efeito corretor: Regista a conclusão da etapa assim que o modal de conclusão é ativado
-  useEffect(() => {
-    if (mostrarModalConclusao && aoConcluirEtapa) {
-      aoConcluirEtapa(noAtivo, etapaSelecionada);
-    }
-  }, [mostrarModalConclusao, noAtivo, etapaSelecionada, aoConcluirEtapa]);
-
-  // 2. Filtro por segurança caso o hook traga o array total
-  const exerciciosFiltrados = useMemo(() => {
-    if (!exerciciosEtapa) return [];
-    const temMultiplasEtapas = exerciciosEtapa.some((ex: any) => ex.etapa !== undefined);
-    if (temMultiplasEtapas) {
-      return exerciciosFiltradosHelper(exerciciosEtapa, etapaSelecionada);
-    }
-    return exerciciosEtapa;
-  }, [exerciciosEtapa, etapaSelecionada]);
-
-  // Função auxiliar interna para garantir o filtro correto por etapa
-  function exerciciosFiltradosHelper(lista: any[], etapa: number) {
-    return lista.filter((ex: any) => {
-      const etapaEx = ex.stage !== undefined ? ex.stage : (ex.etapa !== undefined ? ex.etapa : 1);
-      return etapaEx === etapa;
-    });
-  }
-
-  const exerciciosProntos = useMemo(() => {
-    if (!exerciciosEtapa) return [];
-    const filtrados = exerciciosEtapa.filter((ex: any) => {
-      const etapaEx = ex.stage !== undefined ? ex.stage : (ex.etapa !== undefined ? ex.etapa : 1);
-      return etapaEx === etapaSelecionada;
-    });
-    return filtrados.length > 0 ? filtrados : exerciciosEtapa;
-  }, [exerciciosEtapa, etapaSelecionada]);
-
-  const exercicioAtivo = exerciciosProntos[indiceAtual] || exercicioAtual;
+  } = useSessaoExercicio(noAtivo, mundoAtual, etapaSelecionada, aoConcluirEtapa);
 
   // Lógica separada de Rótulos por Mundo (calculada antes de qualquer retorno condicional)
-  const rotuloAlvoBruto = useMemo(() => {
-    if (!exercicioAtivo) return '';
-    return eMundoDois 
-      ? getWorld2TargetLabel(exercicioAtivo, noAtivo) 
-      : obterRotuloAlvo(exercicioAtivo, noAtivo);
-  }, [exercicioAtivo, eMundoDois, noAtivo]);
-
-  // Formatação em LETRAS MAIÚSCULAS para a Etapa 3 de Duração
   const rotuloAlvo = useMemo(() => {
-    if (noAtivo.toLowerCase().includes('dura') && etapaSelecionada === 3 && typeof rotuloAlvoBruto === 'string') {
-      return rotuloAlvoBruto
-        .toUpperCase()
-        .replace(/_/g, ' — ');
-    }
-    return rotuloAlvoBruto;
-  }, [rotuloAlvoBruto, noAtivo, etapaSelecionada]);
+    return calcularRotuloAlvo(
+      exercicioAtual,
+      noAtivo,
+      etapaSelecionada,
+      eMundoDois
+    );
+  }, [exercicioAtual, noAtivo, etapaSelecionada, eMundoDois]);
 
   // Verificação de segurança após todos os Hooks estarem declarados
-  if (!exercicioAtivo) return null;
+  if (!exercicioAtual) return null;
 
   // Função para mudar a etapa e reiniciar o progresso da sessão
   const aoSelecionarEtapa = (etapa: number) => {
     if (etapa === etapaSelecionada) return;
     setEtapaSelecionada(etapa);
-    if (aoReiniciarEtapa) {
-      aoReiniciarEtapa();
+    aoReiniciarEtapa?.();
+  };
+
+  const obterClasseEtapa = (etapa: number) => {
+    const estaSelecionada = etapaSelecionada === etapa;
+    const estaConcluida = etapasConcluidas.includes(etapa);
+
+    if (estaSelecionada) {
+      return estaConcluida
+        ? 'bg-primary/20 text-amber-300 border border-amber-400/70 shadow-sm'
+        : 'bg-primary/20 text-primary border border-primary/50 shadow-sm';
     }
+    if (estaConcluida) {
+      return 'bg-amber-500/15 text-amber-400 border border-amber-500/40 hover:bg-amber-500/25';
+    }
+    return 'text-on-surface-variant/60 hover:text-on-surface';
   };
 
   const renderizarInstrucao = () => {
-    const noLower = noAtivo.toLowerCase();
-    
-    // Instrução dinâmica e individual para a Etapa 3 de Altura (conforme o alvo sorteado)
-    if (noLower.includes('altura') && etapaSelecionada === 3) {
-      const direcaoTexto = (exercicioAtivo.alvo === 'AGUDA' || exercicioAtivo.alvo === 'ASCENDENTE') 
-        ? 'GRAVE -> AGUDO' 
-        : 'AGUDO -> GRAVE';
-      return <>Ouça os dois sons. Qual deles faz o movimento <span className="text-primary font-bold">{direcaoTexto}</span>?</>;
-    }
-
-    // Instrução específica para a Etapa 3 de Duração (Sequência Rítmica)
-    if (noLower.includes('dura') && etapaSelecionada === 3) {
-      return <>Ouça os dois sons. Qual deles possui a sequência <span className="text-primary font-bold">{rotuloAlvo}</span>?</>;
-    }
-
-    // Instrução específica para a Etapa 3 de Intensidade, Timbre e Densidade
-    if ((noLower.includes('intensidade') || noLower.includes('timbre') || noLower.includes('densidade')) && etapaSelecionada === 3) {
-      return <>Ouça os dois sons. Qual deles corresponde a <span className="text-primary font-bold">{rotuloAlvo}</span>?</>;
-    }
-
-    if (eMundoDois) {
-        switch (noAtivo) {
-        case 'ritmo':
-          if (etapaSelecionada === 2) {
-            return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">RITMO</span>?</>;
-          }
-          if (etapaSelecionada === 3) {
-            return <>Ouça os dois sons. Qual deles apresenta a <span className="text-primary font-bold">VARIAÇÃO RÍTMICA</span>?</>;
-          }
-          return <>Ouça os dois sons. Qual deles é um <span className="text-primary font-bold">SOM PERCUSSIVO</span>?</>;
-        case 'melodia':
-          if (etapaSelecionada === 2) {
-            return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">MELODIA</span>?</>;
-          }
-          if (etapaSelecionada === 3) {
-            return <>Ouça os dois sons. Qual deles apresenta a <span className="text-primary font-bold">VARIAÇÃO MELÓDICA</span>?</>;
-          }
-          return <>Ouça os dois sons. Qual deles é uma <span className="text-primary font-bold">NOTA SÓ</span>?</>;
-        case 'harmonia':
-          if (etapaSelecionada === 2) {
-            return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">HARMONIA</span>?</>;
-          }
-          if (etapaSelecionada === 3) {
-            return <>Ouça os dois sons. Qual deles apresenta a <span className="text-primary font-bold">VARIAÇÃO HARMÔNICA</span>?</>;
-          }
-          return <>Ouça os dois sons. Qual deles traz <span className="text-primary font-bold">VÁRIAS NOTAS JUNTAS</span>?</>;
-        default:
-          return <>Ouça os dois sons e escolha a resposta correta.</>;
-      }
-    }
-
-    if ((noLower.includes('altura') || noLower.includes('dura') || noLower.includes('intensidade')) && (etapaSelecionada === 2 || etapaSelecionada === 3)) {
-      return <>Ouça os dois sons. Qual deles possui o som mais <span className="text-primary font-bold">{rotuloAlvo}</span>?</>;
-    }
-
-    return <>Ouça os dois sons. Qual deles {noLower.includes('timbre') || noLower.includes('densidade') ? 'é o som' : 'possui o som mais'} <span className="text-primary font-bold">{rotuloAlvo}</span>?</>;
+    return obterInstrucaoDinamica(exercicioAtual, etapaSelecionada, noAtivo, rotuloAlvo, eMundoDois);
   };
 
   // Função auxiliar para definir os rótulos das opções de resposta na Etapa 3
   const obterRotuloOpcaoPersonalizado = (letra: string) => {
     const noLower = noAtivo.toLowerCase();
     if (noLower.includes('altura') && etapaSelecionada === 3) {
-      const direcaoTexto = (exercicioAtivo.alvo === 'AGUDA' || exercicioAtivo.alvo === 'ASCENDENTE') 
-        ? 'Grave -> Agudo' 
+      const direcaoTexto = (exercicioAtual.alvo === 'AGUDA' || exercicioAtual.alvo === 'ASCENDENTE')
+        ? 'Grave -> Agudo'
         : 'Agudo -> Grave';
       return `Som ${letra} faz o movimento ${direcaoTexto}`;
     }
@@ -182,13 +118,14 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
       return `Som ${letra} é a sequência correta`;
     }
     if (eMundoDois) {
-      return getWorld2OptionLabel(letra, exercicioAtivo);
+      return getWorld2OptionLabel(letra, exercicioAtual);
     }
-    return obterRotuloOpcao(letra, exercicioAtivo, noAtivo);
+    return obterRotuloOpcao(letra, exercicioAtual, noAtivo);
   };
 
   const noLower = noAtivo.toLowerCase();
   const mostraSeletorEtapas = eMundoDois || noLower.includes('altura') || noLower.includes('densidade') || noLower.includes('dura') || noLower.includes('intensidade') || noLower.includes('timbre') || noLower.includes('harmonia') || noLower.includes('ritmo') || noLower.includes('melodia');
+  const totalExercicios = exerciciosEtapa.length;
 
   return (
     <>
@@ -207,22 +144,14 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
                   <button
                     type="button"
                     onClick={() => aoSelecionarEtapa(1)}
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                      etapaSelecionada === 1
-                        ? 'bg-primary/20 text-primary border border-primary/50 shadow-sm'
-                        : 'text-on-surface-variant/60 hover:text-on-surface'
-                    }`}
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${obterClasseEtapa(1)}`}
                   >
                     E1
                   </button>
                   <button
                     type="button"
                     onClick={() => aoSelecionarEtapa(2)}
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                      etapaSelecionada === 2
-                        ? 'bg-primary/20 text-primary border border-primary/50 shadow-sm'
-                        : 'text-on-surface-variant/60 hover:text-on-surface'
-                    }`}
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${obterClasseEtapa(2)}`}
                   >
                     E2
                   </button>
@@ -231,11 +160,7 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
                     <button
                       type="button"
                       onClick={() => aoSelecionarEtapa(3)}
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                        etapaSelecionada === 3
-                          ? 'bg-primary/20 text-primary border border-primary/50 shadow-sm'
-                          : 'text-on-surface-variant/60 hover:text-on-surface'
-                      }`}
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${obterClasseEtapa(3)}`}
                     >
                       E3
                     </button>
@@ -254,9 +179,9 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
 
           {/* Título & Progresso */}
           <div className="flex justify-between items-baseline mb-4">
-            <h2 className="text-headline-md font-headline-md text-on-surface">{exercicioAtivo.titulo}</h2>
+            <h2 className="text-headline-md font-headline-md text-on-surface">{exercicioAtual.titulo}</h2>
             <span className="text-xs font-label-mono text-on-surface-variant">
-              Exercício {indiceAtual + 1} de {exerciciosProntos.length || exerciciosEtapa.length}
+              Exercício {indiceAtual + 1} de {totalExercicios}
             </span>
           </div>
 
@@ -272,24 +197,26 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
 
           {/* Player de Sons */}
           <div className="grid grid-cols-2 gap-3 mb-5">
-            <button 
-              onClick={() => tocarSom(exercicioAtivo.somA || exercicioAtivo.soundA)}
+            <button
+              type="button"
+              onClick={() => tocarSom(exercicioAtual.somA || exercicioAtual.soundA)}
               className="bg-surface-container-lowest border border-outline-variant p-3 rounded-lg text-left hover:border-primary transition-colors cursor-pointer"
             >
               <div className="text-caption-signal font-caption-signal text-on-surface-variant">
-                {exercicioAtivo.somA?.rotulo || exercicioAtivo.soundA?.label || "Som 01"}
+                {exercicioAtual.somA?.rotulo || exercicioAtual.soundA?.label || "Som 01"}
               </div>
               <div className="font-title-sm font-bold text-primary text-sm mt-1 flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-base">volume_up</span> Tocar Som A
               </div>
             </button>
 
-            <button 
-              onClick={() => tocarSom(exercicioAtivo.somB || exercicioAtivo.soundB)}
+            <button
+              type="button"
+              onClick={() => tocarSom(exercicioAtual.somB || exercicioAtual.soundB)}
               className="bg-surface-container-lowest border border-outline-variant p-3 rounded-lg text-left hover:border-primary transition-colors cursor-pointer"
             >
               <div className="text-caption-signal font-caption-signal text-on-surface-variant">
-                {exercicioAtivo.somB?.rotulo || exercicioAtivo.soundB?.label || "Som 02"}
+                {exercicioAtual.somB?.rotulo || exercicioAtual.soundB?.label || "Som 02"}
               </div>
               <div className="font-title-sm font-bold text-primary text-sm mt-1 flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-base">volume_up</span> Tocar Som B
@@ -304,18 +231,19 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
               { id: 'B', label: obterRotuloOpcaoPersonalizado('B') },
               { id: 'EQUAL', label: 'Ambos são iguais' }
             ].map((opcao) => (
-              <div
+              <button
+                type="button"
                 key={opcao.id}
                 onClick={() => setOpcaoSelecionada(opcao.id)}
-                className={`p-3 rounded-lg border cursor-pointer flex justify-between items-center text-sm transition-all ${
-                  opcaoSelecionada === opcao.id 
-                    ? 'border-primary-container bg-primary-container/10 text-on-surface' 
+                className={`p-3 rounded-lg border cursor-pointer flex justify-between items-center text-sm transition-all text-left ${
+                  opcaoSelecionada === opcao.id
+                    ? 'border-primary-container bg-primary-container/10 text-on-surface'
                     : 'border-outline-variant/40 bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant'
                 }`}
               >
                 <span>{opcao.label}</span>
                 <span className="text-[10px] font-label-mono opacity-60">[{opcao.id === 'A' ? '1' : opcao.id === 'B' ? '2' : '3'}]</span>
-              </div>
+              </button>
             ))}
           </div>
 
@@ -329,31 +257,51 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
 
         {/* Rodapé / Botão de Verificação */}
         <div>
-          <button 
+          <button
+            type="button"
             onClick={aoVerificar}
             className="w-full py-3 px-4 rounded bg-primary-container text-on-primary font-title-sm font-bold text-sm tracking-wider uppercase shadow-[0_0_16px_rgba(6,182,212,0.3)] hover:brightness-110 transition-all cursor-pointer"
           >
             VERIFICAR RESPOSTA
           </button>
-          
+
           <div className="grid grid-cols-3 text-xs font-label-mono text-on-surface-variant mt-3 pt-2 border-t border-outline-variant/20 text-center">
             <div>XP: <strong className="text-yellow-400">{xp}</strong></div>
             <div>Erros: <strong className="text-rose-400">{erros}</strong></div>
-            <div>Progresso: <strong className="text-primary">{indiceAtual + 1}/{exerciciosProntos.length || exerciciosEtapa.length}</strong></div>
+            <div>Progresso: <strong className="text-primary">{indiceAtual + 1}/{totalExercicios}</strong></div>
           </div>
         </div>
       </section>
 
-      <ModeloEtapaCompleta 
+      <ModeloEtapaCompleta
         estaAberto={mostrarModalConclusao}
         erros={erros}
-        totalExercicios={exerciciosProntos.length || exerciciosEtapa.length}
+        totalExercicios={totalExercicios}
         aoReiniciar={aoReiniciarEtapa}
         noAtivo={noAtivo}
         etapaSelecionada={etapaSelecionada}
         aoConcluirEtapa={() => {
+          setEtapasConcluidas((prev) => {
+            if (prev.includes(etapaSelecionada)) return prev;
+            const atualizado = [...prev, etapaSelecionada];
+            if (!LIMPAR_ETAPAS_AO_RECARREGAR) {
+              try {
+                localStorage.setItem(chaveEtapasConcluidas, JSON.stringify(atualizado));
+              } catch {
+                // ignora erro de storage
+              }
+            }
+            return atualizado;
+          });
+
           if (aoConcluirEtapa) {
             aoConcluirEtapa(noAtivo, etapaSelecionada);
+          }
+
+          const proximaEtapa = Math.min(etapaSelecionada + 1, 3);
+          if (proximaEtapa !== etapaSelecionada) {
+            setEtapaSelecionada(proximaEtapa);
+            aoReiniciarEtapa?.();
           }
         }}
       />

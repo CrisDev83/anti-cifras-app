@@ -5,30 +5,30 @@ export const generateRitmoStageOne = (): RitmoExercise[] => {
   const pairs = [
     {
       title: "Ritmo — Elemento Ritmo",
-      bateria: '/audio/ritmo/palmaIsolada.mp3',
-      melodia: '/audio/melodia/notaSax.mp3'
+      bateria: '/audio/ritmo/etapa1/palmaIsolada.mp3',
+      melodia: '/audio/melodia/etapa1/notaSax.mp3'
     },
     {
       title: "Ritmo — Elemento Ritmo",
-      bateria: '/audio/ritmo/blocoMadeira.mp3',
-      melodia: '/audio/harmonia/acordePiano.mp3'
+      bateria: '/audio/ritmo/etapa1/blocoMadeira.mp3',
+      melodia: '/audio/harmonia/etapa1/acordePiano.mp3'
     },
     {
       title: "Ritmo — Elemento Ritmo",
-      bateria: '/audio/ritmo/golpeCaixa.mp3',
-      melodia: '/audio/melodia/notaViolao.mp3'
-    },
-
-    {
-      title: "Ritmo — Elemento Ritmo",
-      bateria: '/audio/ritmo/toqueBongo.mp3',
-      melodia: '/audio/melodia/notaAssobio.mp3'
+      bateria: '/audio/ritmo/etapa1/golpeCaixa.mp3',
+      melodia: '/audio/melodia/etapa1/notaViolao.mp3'
     },
 
     {
       title: "Ritmo — Elemento Ritmo",
-      bateria: '/audio/ritmo/toqueBumbo.mp3',
-      melodia: '/audio/harmonia/acordeVocal.mp3'
+      bateria: '/audio/ritmo/etapa1/toqueBongo.mp3',
+      melodia: '/audio/melodia/etapa1/notaAssobio.mp3'
+    },
+
+    {
+      title: "Ritmo — Elemento Ritmo",
+      bateria: '/audio/ritmo/etapa1/toqueBumbo.mp3',
+      melodia: '/audio/harmonia/etapa1/acordeVocal.mp3'
     }
 
   ];

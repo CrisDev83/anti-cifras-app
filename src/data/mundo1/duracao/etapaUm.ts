@@ -6,7 +6,7 @@ export const gerarEtapaUmDuracao = (): ExercicioDuracao[] => {
     {
       titulo: "",
       curto: '/audio/duracao/etapa1/latidoCurto.mp3',
-      longo: '/audio/duracao/uivoLongo.mp3'
+      longo: '/audio/duracao/etapa1/uivoLongo.mp3'
     },
     {
       titulo: "",

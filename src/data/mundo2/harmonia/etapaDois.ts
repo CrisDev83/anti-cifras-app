@@ -5,28 +5,28 @@ export const generateHarmoniaStageTwo = (): HarmoniaExercise[] => {
   const pairs = [
     {
       title: "Harmonia — Elemento Harmonia",
-      harmonia: '/audio/harmonia/acordesPiano.mp3', 
-      outro: '/audio/ritmo/ganza.mp3'   
+      harmonia: '/audio/harmonia/etapa2/acordesPiano.mp3', 
+      outro: '/audio/ritmo/etapa2/ganza.mp3'   
     },
     {
       title: "Harmonia — Elemento Harmonia",
-      harmonia: '/audio/harmonia/acordesVocal.mp3', 
-      outro: '/audio/ritmo/bateraRock.mp3'     
+      harmonia: '/audio/harmonia/etapa2/acordesVocal.mp3', 
+      outro: '/audio/ritmo/etapa2/bateraRock.mp3'     
     },
     {
       title: "Harmonia — Elemento Harmonia",
-      harmonia: '/audio/harmonia/acordesViolao.mp3', 
-      outro: '/audio/melodia/melodiaAssobio.mp3'  
+      harmonia: '/audio/harmonia/etapa2/acordesViolao.mp3', 
+      outro: '/audio/melodia/etapa2/melodiaAssobio.mp3'  
     },
     {
       title: "Harmonia — Elemento Harmonia",
-      harmonia: '/audio/harmonia/acordesSinos.mp3', 
-      outro: '/audio/ritmo/bongo.mp3'  
+      harmonia: '/audio/harmonia/etapa2/acordesSinos.mp3', 
+      outro: '/audio/ritmo/etapa2/bongo.mp3'  
     },
     {
       title: "Harmonia — Elemento Harmonia",
-      harmonia: '/audio/harmonia/acordesMetais.mp3', 
-      outro: '/audio/melodia/soloGuitar.mp3'  
+      harmonia: '/audio/harmonia/etapa2/acordesMetais.mp3', 
+      outro: '/audio/melodia/etapa2/soloGuitar.mp3'  
     },
   ];
 

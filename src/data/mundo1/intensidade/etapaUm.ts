@@ -4,34 +4,34 @@ export const gerarEtapaUmIntensidade = (): ExercicioIntensidade[] => {
   const par = [
     {
       titulo: "Intensidade — Sons do Dia a Dia",
-      somForte: { nome: "FORTE", src: '/audio/intensidade/portaForte.mp3' },
-      somFraco: { nome: "FRACO", src: '/audio/intensidade/portaFraco.mp3' }
+      somForte: { nome: "FORTE", src: '/audio/intensidade/etapa1/portaForte.mp3' },
+      somFraco: { nome: "FRACO", src: '/audio/intensidade/etapa1/portaFraco.mp3' }
     },
     {
       titulo: "Intensidade — Sons do Dia a Dia",
-      somForte: { nome: "FORTE", src: '/audio/intensidade/gritoForte.mp3' },
-      somFraco: { nome: "FRACO", src: '/audio/intensidade/sussurroFraco.mp3' }
+      somForte: { nome: "FORTE", src: '/audio/intensidade/etapa1/gritoForte.mp3' },
+      somFraco: { nome: "FRACO", src: '/audio/intensidade/etapa1/sussurroFraco.mp3' }
     },
     {
       titulo: "Intensidade — Sons do Dia a Dia",
-      somForte: { nome: "FORTE", src: '/audio/intensidade/alarmeForte.mp3' },
-      somFraco: { nome: "FRACO", src: '/audio/intensidade/tickTack.mp3' }
+      somForte: { nome: "FORTE", src: '/audio/intensidade/etapa1/alarmeForte.mp3' },
+      somFraco: { nome: "FRACO", src: '/audio/intensidade/etapa1/tickTack.mp3' }
     },
     {
       titulo: "Intensidade — Sons do Dia a Dia",
-      somForte: { nome: "FORTE", src: '/audio/intensidade/explosao.mp3' },
-      somFraco: { nome: "FRACO", src: '/audio/intensidade/bombinha.mp3' }
+      somForte: { nome: "FORTE", src: '/audio/intensidade/etapa1/explosao.mp3' },
+      somFraco: { nome: "FRACO", src: '/audio/intensidade/etapa1/bombinha.mp3' }
     },
     {
       titulo: "Intensidade — Sons do Dia a Dia",
-      somForte: { nome: "FORTE", src: '/audio/intensidade/aspirador.mp3' },
-      somFraco: { nome: "FRACO", src: '/audio/intensidade/barbeador.mp3' }
+      somForte: { nome: "FORTE", src: '/audio/intensidade/etapa1/aspirador.mp3' },
+      somFraco: { nome: "FRACO", src: '/audio/intensidade/etapa1/barbeador.mp3' }
     }
   ];
 
   const exerciciosBrutos: Omit<ExercicioIntensidade, 'id' | 'numeroQuestao'>[] = [];
 
-  // 1. Criamos exatamente 16 exercícios de contraste normal
+  // 1. Criamos 4 exercícios de contraste normal para o lote atual (total de 5)
   for (let i = 0; i < 4; i++) {
     const parAleatorio = par[Math.floor(Math.random() * par.length)];
 
@@ -60,7 +60,7 @@ export const gerarEtapaUmIntensidade = (): ExercicioIntensidade[] => {
     });
   }
 
-  // 2. Criamos exatamente 4 exercícios onde os sons são IGUAIS
+  // 2. Criamos 1 exercício onde os sons são IGUAIS para o lote atual
   for (let i = 0; i < 1; i++) {
     const parAleatorio = par[Math.floor(Math.random() * par.length)];
     const usarForte = Math.random() < 0.5;

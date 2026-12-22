@@ -6,26 +6,6 @@ export const gerarEtapaTresDensidade = (): ExercicioDensidade[] => {
       titulo: "Densidade — Guitarras de Rock",
       somMenosDenso: { nome: "MENOS DENSO", src: '/audio/densidade/etapa3/guitarra_solo.mp3' },
       somMaisDenso: { nome: "MAIS DENSO", src: '/audio/densidade/etapa3/quatro_guitarras.mp3' }
-    },
-    {
-      titulo: "Densidade — Guitarras de Rock",
-      somMenosDenso: { nome: "MENOS DENSO", src: '/audio/densidade/etapa3/guitarra_solo.mp3' },
-      somMaisDenso: { nome: "MAIS DENSO", src: '/audio/densidade/etapa3/quatro_guitarras.mp3' }
-    },
-    {
-      titulo: "Densidade — Guitarras de Rock",
-      somMenosDenso: { nome: "MENOS DENSO", src: '/audio/densidade/etapa3/guitarra_solo.mp3' },
-      somMaisDenso: { nome: "MAIS DENSO", src: '/audio/densidade/etapa3/quatro_guitarras.mp3' }
-    },
-    {
-      titulo: "Densidade — Guitarras de Rock",
-      somMenosDenso: { nome: "MENOS DENSO", src: '/audio/densidade/etapa3/guitarra_solo.mp3' },
-      somMaisDenso: { nome: "MAIS DENSO", src: '/audio/densidade/etapa3/quatro_guitarras.mp3' }
-    },
-    {
-      titulo: "Densidade — Guitarras de Rock",
-      somMenosDenso: { nome: "MENOS DENSO", src: '/audio/densidade/etapa3/guitarra_solo.mp3' },
-      somMaisDenso: { nome: "MAIS DENSO", src: '/audio/densidade/etapa3/quatro_guitarras.mp3' }
     }
   ];
 

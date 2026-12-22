@@ -7,31 +7,31 @@ export const generateMelodiaStageTwo = (): MelodiaExercise[] => {
   const pairs = [
     {
       title: "Melodia — Elemento Melodia",
-      melodia: '/audio/melodia/melodiaFlauta.mp3', 
-      outro: '/audio/ritmo/bateraHipHop.mp3'   
+      melodia: '/audio/melodia/etapa2/melodiaFlauta.mp3', 
+      outro: '/audio/ritmo/etapa2/bateraHipHop.mp3'   
     },
     {
       title: "Melodia — Elemento Melodia",
-      melodia: '/audio/melodia/vocalSolo.mp3', 
-      outro: '/audio/harmonia/acordesVocal.mp3'     
+      melodia: '/audio/melodia/etapa2/vocalSolo.mp3', 
+      outro: '/audio/harmonia/etapa2/acordesVocal.mp3'     
     },
 
     {
       title: "Melodia — Elemento Melodia",
-      melodia: '/audio/melodia/melodiaAssobio.mp3', 
-      outro: '/audio/ritmo/bongo.mp3'  
+      melodia: '/audio/melodia/etapa2/melodiaAssobio.mp3', 
+      outro: '/audio/ritmo/etapa2/bongo.mp3'  
     },
     
     {
       title: "Melodia — Elemento Melodia",
-      melodia: '/audio/melodia/soloGuitar.mp3', 
-      outro: '/audio/ritmo/pandeiroSamba.mp3'  
+      melodia: '/audio/melodia/etapa2/soloGuitar.mp3', 
+      outro: '/audio/ritmo/etapa2/pandeiroSamba.mp3'  
     },
 
     {
       title: "Melodia — Elemento Melodia",
-      melodia: '/audio/melodia/saxSolo.mp3', 
-      outro: '/audio/harmonia/acordesMetais.mp3'  
+      melodia: '/audio/melodia/etapa2/saxSolo.mp3', 
+      outro: '/audio/harmonia/etapa2/acordesMetais.mp3'  
     },
 
     

@@ -6,28 +6,28 @@ export const generateHarmoniaStageOne = (): HarmoniaExercise[] => {
   const pairs = [
     {
       title: "Harmonia — Elemento Harmonia",
-      harmonia: '/audio/harmonia/acordePiano.mp3', 
-      outro: '/audio/ritmo/toqueBumbo.mp3'   
+      harmonia: '/audio/harmonia/etapa1/acordePiano.mp3', 
+      outro: '/audio/ritmo/etapa1/toqueBumbo.mp3'   
     },
     {
       title: "Harmonia — Elemento Harmonia",
-      harmonia: '/audio/harmonia/harmoniaMetais.mp3', 
-      outro: '/audio/ritmo/toqueCaixa.mp3'     
+      harmonia: '/audio/harmonia/etapa1/harmoniaMetais.mp3', 
+      outro: '/audio/ritmo/etapa1/golpeCaixa.mp3'     
     },
     {
       title: "Harmonia — Elemento Harmonia",
-      harmonia: '/audio/harmonia/acordeVocal.mp3', 
-      outro: '/audio/melodia/notaVocal.mp3'  
+      harmonia: '/audio/harmonia/etapa1/acordeVocal.mp3', 
+      outro: '/audio/melodia/etapa1/notaVocal.mp3'  
     },
     {
       title: "Harmonia — Elemento Harmonia",
-      harmonia: '/audio/harmonia/acordeSintetizador.mp3', 
-      outro: '/audio/ritmo/blocoMadeira.mp3'  
+      harmonia: '/audio/harmonia/etapa1/acordeSintetizador.mp3', 
+      outro: '/audio/ritmo/etapa1/blocoMadeira.mp3'  
     },
     {
       title: "Harmonia — Elemento Harmonia",
-      harmonia: '/audio/harmonia/acordeGuitar.mp3', 
-      outro: '/audio/melodia/notaAssobio.mp3'  
+      harmonia: '/audio/harmonia/etapa1/acordeGuitar.mp3', 
+      outro: '/audio/melodia/etapa1/notaAssobio.mp3'  
     },
   ];
 

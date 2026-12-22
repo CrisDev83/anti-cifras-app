@@ -4,28 +4,28 @@ export const generateRitmoStageTwo = (): RitmoExercise[] => {
   const pairs = [
     {
       title: "Ritmo — Elemento Ritmo",
-      bateria: '/audio/ritmo/pandeiroSamba.mp3',
-      melodia: '/audio/melodia/melodiaFlauta.mp3'
+      bateria: '/audio/ritmo/etapa2/pandeiroSamba.mp3',
+      melodia: '/audio/melodia/etapa2/melodiaFlauta.mp3'
     },
     {
       title: "Ritmo — Elemento Ritmo",
-      bateria: '/audio/ritmo/bateraRock.mp3',
-      melodia: '/audio/harmonia/acordesPiano.mp3'
+      bateria: '/audio/ritmo/etapa2/bateraRock.mp3',
+      melodia: '/audio/harmonia/etapa2/acordesPiano.mp3'
     },
     {
       title: "Ritmo — Elemento Ritmo",
-      bateria: '/audio/ritmo/beatboxRap.mp3',
-      melodia: '/audio/melodia/melodiaAssobio.mp3'
+      bateria: '/audio/ritmo/etapa2/beatboxRap.mp3',
+      melodia: '/audio/melodia/etapa2/melodiaAssobio.mp3'
     },
     {
       title: "Ritmo — Elemento Ritmo",
-      bateria: '/audio/ritmo/ganza.mp3',
-      melodia: '/audio/harmonia/acordesVocal.mp3'
+      bateria: '/audio/ritmo/etapa2/ganza.mp3',
+      melodia: '/audio/harmonia/etapa2/acordesVocal.mp3'
     },
     {
       title: "Ritmo — Elemento Ritmo",
-      bateria: '/audio/ritmo/ritmoPalmas.mp3',
-      melodia: '/audio/melodia/soloGuitar.mp3'
+      bateria: '/audio/ritmo/etapa2/ritmoPalmas.mp3',
+      melodia: '/audio/melodia/etapa2/soloGuitar.mp3'
     }
   ];
 

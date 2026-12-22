@@ -7,31 +7,31 @@ export const generateMelodiaStageOne = (): MelodiaExercise[] => {
   const pairs = [
     {
       title: "Melodia — Elemento Melodia",
-      melodia: '/audio/melodia/notaPiano.mp3', 
-      outro: '/audio/ritmo/toqueBongo.mp3'   
+      melodia: '/audio/melodia/etapa1/notaPiano.mp3', 
+      outro: '/audio/ritmo/etapa1/toqueBongo.mp3'   
     },
     {
       title: "Melodia — Elemento Melodia",
-      melodia: '/audio/melodia/notaVocal.mp3', 
-      outro: '/audio/harmonia/acordeVocal.mp3'     
+      melodia: '/audio/melodia/etapa1/notaVocal.mp3', 
+      outro: '/audio/harmonia/etapa1/acordeVocal.mp3'     
     },
 
     {
       title: "Melodia — Elemento Melodia",
-      melodia: '/audio/melodia/notaViolao.mp3', 
-      outro: '/audio/ritmo/palmaIsolada.mp3'  
+      melodia: '/audio/melodia/etapa1/notaViolao.mp3', 
+      outro: '/audio/ritmo/etapa1/palmaIsolada.mp3'  
     },
     
     {
       title: "Melodia — Elemento Melodia",
-      melodia: '/audio/melodia/notaSino.mp3', 
-      outro: '/audio/ritmo/toqueCaixa.mp3'  
+      melodia: '/audio/melodia/etapa1/notaSino.mp3', 
+      outro: '/audio/ritmo/etapa1/golpeCaixa.mp3'  
     },
 
     {
       title: "Melodia — Elemento Melodia",
-      melodia: '/audio/melodia/notaSax.mp3', 
-      outro: '/audio/harmonia/harmoniaMetais.mp3'  
+      melodia: '/audio/melodia/etapa1/notaSax.mp3', 
+      outro: '/audio/harmonia/etapa1/harmoniaMetais.mp3'  
     },
 
     
