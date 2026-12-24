@@ -3,7 +3,7 @@ import { allMelodiaStagesExercises } from '@/data/mundo2/melodia';
 import { allHarmoniaStagesExercises } from '@/data/mundo2/harmonia';
 
 export const fetchWorld2Exercises = (node: string) => {
-  switch (node) {
+  switch (node.toLowerCase()) {
     case 'ritmo':
       return allRitmoStagesExercises;
     case 'melodia':
@@ -25,13 +25,13 @@ export const getWorld2OptionLabel = (letter: string, exercise: any) => {
 };
 
 export const getWorld2Instruction = (activeNode: string, selectedStage: number, exercise: any) => {
-  switch (activeNode) {
+  switch (activeNode.toLowerCase()) {
     case 'ritmo':
       if (selectedStage === 2) {
         return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">RITMO</span>?</>;
       }
       if (selectedStage === 3) {
-        return <>Ouça os dois sons. Qual deles apresenta a <span className="text-primary font-bold">VARIAÇÃO RÍTMICA</span>?</>;
+        return <>Ouça os dois sons. Qual deles <span className="text-primary font-bold">NÃO TEM O PRINCIPAL ELEMENTO RÍTMICO</span>?</>;
       }
       return <>Ouça os dois sons. Qual deles é um <span className="text-primary font-bold">SOM PERCUSSIVO</span>?</>;
     case 'melodia':
@@ -39,7 +39,7 @@ export const getWorld2Instruction = (activeNode: string, selectedStage: number, 
         return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">MELODIA</span>?</>;
       }
       if (selectedStage === 3) {
-        return <>Ouça os dois sons. Qual deles apresenta a <span className="text-primary font-bold">VARIAÇÃO MELÓDICA</span>?</>;
+        return <>Ouça os dois sons. Qual deles <span className="text-primary font-bold">NÃO TEM O PRINCIPAL ELEMENTO MELÓDICO</span>?</>;
       }
       return <>Ouça os dois sons. Qual deles é uma <span className="text-primary font-bold">NOTA SÓ</span>?</>;
     case 'harmonia':
@@ -47,7 +47,7 @@ export const getWorld2Instruction = (activeNode: string, selectedStage: number, 
         return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">HARMONIA</span>?</>;
       }
       if (selectedStage === 3) {
-        return <>Ouça os dois sons. Qual deles apresenta a <span className="text-primary font-bold">VARIAÇÃO HARMÔNICA</span>?</>;
+        return <>Ouça os dois sons. Qual deles <span className="text-primary font-bold">NÃO TEM O PRINCIPAL ELEMENTO HARMÔNICO</span>?</>;
       }
       return <>Ouça os dois sons. Qual deles traz <span className="text-primary font-bold">VÁRIAS NOTAS JUNTAS</span>?</>;
     default:

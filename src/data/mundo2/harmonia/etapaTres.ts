@@ -1,62 +1,92 @@
-import { HarmoniaExercise } from './types'; // Ajusta o caminho dos tipos se necessário
+import { HarmoniaExercise } from './types';
+
+type EstiloMundo2 = 'choro' | 'house' | 'pop' | 'rock' | 'vanera';
+
+interface ParSubtracaoHarmonia {
+  estilo: EstiloMundo2;
+  label: string;
+  original: string;
+  semHarmonia: string;
+}
 
 export const gerarEtapaTresHarmonia = (): HarmoniaExercise[] => {
-  // Pares focados em variações harmônicas mais avançadas para a Etapa 3
-  const pares = [
+  const pares: ParSubtracaoHarmonia[] = [
     {
-      titulo: "Harmonia — Variação Harmônica Avançada",
-      harmonia: '/audio/melodia/notaAssobio.mp3', 
-      outro: '/audio/melodia/notaSino.mp3'   
+      estilo: 'choro',
+      label: 'Choro',
+      original: '/audio/originais/choro_completo.mp3',
+      semHarmonia: '/audio/harmonia/etapa3/choro_sem_harmonia.mp3',
     },
- 
+    {
+      estilo: 'house',
+      label: 'House',
+      original: '/audio/originais/house_completa.mp3',
+      semHarmonia: '/audio/harmonia/etapa3/house_sem_harmona.mp3',
+    },
+    {
+      estilo: 'pop',
+      label: 'Pop',
+      original: '/audio/originais/pop_completa.mp3',
+      semHarmonia: '/audio/harmonia/etapa3/pop_sem_harmonia.mp3',
+    },
+    {
+      estilo: 'rock',
+      label: 'Rock',
+      original: '/audio/originais/rock_completa.mp3',
+      semHarmonia: '/audio/harmonia/etapa3/rock_sem_harmona.mp3',
+    },
+    {
+      estilo: 'vanera',
+      label: 'Vanera',
+      original: '/audio/originais/vanera_completa.mp3',
+      semHarmonia: '/audio/harmonia/etapa3/vanera_sem_harmonia.mp3',
+    },
   ];
 
   const exerciciosBrutos: Omit<HarmoniaExercise, 'id' | 'questionNumber'>[] = [];
 
-  // 1. Cria 4 exercícios de contraste ou escolha avançada
-  for (let i = 0; i < 4; i++) {
-    const parAleatorio = pares[Math.floor(Math.random() * pares.length)];
-    const ehHarmoniaA = Math.random() < 0.5;
-    const srcA = ehHarmoniaA ? parAleatorio.harmonia : parAleatorio.outro;
-    const srcB = ehHarmoniaA ? parAleatorio.outro : parAleatorio.harmonia;
+  // 1. 4 exercícios de subtração (qual NÃO tem o principal elemento harmônico?)
+  const estilosEmbaralhados = [...pares].sort(() => Math.random() - 0.5);
+  const selecionados = estilosEmbaralhados.slice(0, 4);
 
-    let respostaCorreta: 'A' | 'B' = ehHarmoniaA ? 'A' : 'B';
+  for (const par of selecionados) {
+    const semHarmoniaEmA = Math.random() < 0.5;
 
     exerciciosBrutos.push({
-      stage: 3, // Etapa 3
-      title: parAleatorio.titulo,
+      stage: 3,
+      title: `Harmonia — ${par.label}`,
       target: 'HARMONIA',
-      soundA: { label: "Som 01", src: srcA },
-      soundB: { label: "Som 02", src: srcB },
-      correctAnswer: respostaCorreta,
-      difficulty: 'difícil'
+      soundA: {
+        label: 'Som 01',
+        src: semHarmoniaEmA ? par.semHarmonia : par.original,
+      },
+      soundB: {
+        label: 'Som 02',
+        src: semHarmoniaEmA ? par.original : par.semHarmonia,
+      },
+      correctAnswer: semHarmoniaEmA ? 'A' : 'B',
+      difficulty: 'difícil',
     });
   }
 
-  // 2. Cria 1 exercício onde os sons são IGUAIS
-  for (let i = 0; i < 1; i++) {
-    const parAleatorio = pares[Math.floor(Math.random() * pares.length)];
-    const usarHarmonia = Math.random() < 0.5;
-    const mesmoSrc = usarHarmonia ? parAleatorio.harmonia : parAleatorio.outro;
+  // 2. 1 exercício onde os sons são IGUAIS
+  const parIgual = pares[Math.floor(Math.random() * pares.length)];
+  exerciciosBrutos.push({
+    stage: 3,
+    title: `Harmonia — ${parIgual.label}`,
+    target: 'IGUAL',
+    soundA: { label: 'Som 01', src: parIgual.original },
+    soundB: { label: 'Som 02', src: parIgual.original },
+    correctAnswer: 'EQUAL',
+    difficulty: 'difícil',
+  });
 
-    exerciciosBrutos.push({
-      stage: 3, // Etapa 3
-      title: parAleatorio.titulo,
-      target: 'IGUAL',
-      soundA: { label: "Som 01", src: mesmoSrc },
-      soundB: { label: "Som 02", src: mesmoSrc },
-      correctAnswer: 'EQUAL',
-      difficulty: 'difícil'
-    });
-  }
-
-  // 3. Embaralha o array completo
+  // 3. Embaralha e atribui IDs + números de questão
   const embaralhados = exerciciosBrutos.sort(() => Math.random() - 0.5);
 
-  // 4. Atribui IDs (iniciando em 150) e números de questão definitivos
   return embaralhados.map((ex, indice) => ({
     ...ex,
-    id: 150 + indice + 1,
-    questionNumber: indice + 1
+    id: 450 + indice + 1,
+    questionNumber: indice + 1,
   }));
 };

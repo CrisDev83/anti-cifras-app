@@ -1,62 +1,92 @@
-import { RitmoExercise } from './types'; // Importa o tipo do ritmo
+import { RitmoExercise } from './types';
+
+type EstiloMundo2 = 'choro' | 'house' | 'pop' | 'rock' | 'vanera';
+
+interface ParSubtracao {
+  estilo: EstiloMundo2;
+  label: string;
+  original: string;
+  semRitmo: string;
+}
 
 export const gerarEtapaTresRitmo = (): RitmoExercise[] => {
-  // Pares focados em variações rítmicas mais avançadas para a Etapa 3
-  const pares = [
+  const pares: ParSubtracao[] = [
     {
-      titulo: "Ritmo — Variação Rítmica Avançada",
-      bateria: '/audio/ritmo/pandeiroSamba.mp3',
-      melodia: '/audio/ritmo/bateraRock.mp3'
+      estilo: 'choro',
+      label: 'Choro',
+      original: '/audio/originais/choro_completo.mp3',
+      semRitmo: '/audio/ritmo/etapa3/choro_sem_ritmo.mp3',
     },
-   
+    {
+      estilo: 'house',
+      label: 'House',
+      original: '/audio/originais/house_completa.mp3',
+      semRitmo: '/audio/ritmo/etapa3/house_sem_ritmo.mp3',
+    },
+    {
+      estilo: 'pop',
+      label: 'Pop',
+      original: '/audio/originais/pop_completa.mp3',
+      semRitmo: '/audio/ritmo/etapa3/pop_sem_batera.mp3', // ajustar se renomear para _sem_ritmo.mp3
+    },
+    {
+      estilo: 'rock',
+      label: 'Rock',
+      original: '/audio/originais/rock_completa.mp3',
+      semRitmo: '/audio/ritmo/etapa3/rock_sem_batera.mp3', // conferir no disco
+    },
+    {
+      estilo: 'vanera',
+      label: 'Vanera',
+      original: '/audio/originais/vanera_completa.mp3',
+      semRitmo: '/audio/ritmo/etapa3/vanera_sem_batera.mp3', // conferir no disco
+    },
   ];
 
   const exerciciosBrutos: Omit<RitmoExercise, 'id' | 'questionNumber'>[] = [];
 
-  // 1. Cria 4 exercícios de contraste ou escolha avançada
-  for (let i = 0; i < 4; i++) {
-    const parAleatorio = pares[Math.floor(Math.random() * pares.length)];
-    const ehBateriaA = Math.random() < 0.5;
-    const srcA = ehBateriaA ? parAleatorio.bateria : parAleatorio.melodia;
-    const srcB = ehBateriaA ? parAleatorio.melodia : parAleatorio.bateria;
+  // 1. 4 exercícios de subtração (qual NÃO tem o principal elemento rítmico?)
+  const estilosEmbaralhados = [...pares].sort(() => Math.random() - 0.5);
+  const selecionados = estilosEmbaralhados.slice(0, 4);
 
-    const respostaCorreta: 'A' | 'B' = ehBateriaA ? 'A' : 'B';
+  for (const par of selecionados) {
+    const semRitmoEmA = Math.random() < 0.5;
 
     exerciciosBrutos.push({
       stage: 3,
-      title: parAleatorio.titulo,
+      title: `Ritmo — ${par.label}`,
       target: 'RITMO',
-      soundA: { label: "Som 01", src: srcA },
-      soundB: { label: "Som 02", src: srcB },
-      correctAnswer: respostaCorreta,
-      difficulty: 'difícil'
+      soundA: {
+        label: 'Som 01',
+        src: semRitmoEmA ? par.semRitmo : par.original,
+      },
+      soundB: {
+        label: 'Som 02',
+        src: semRitmoEmA ? par.original : par.semRitmo,
+      },
+      correctAnswer: semRitmoEmA ? 'A' : 'B',
+      difficulty: 'difícil',
     });
   }
 
-  // 2. Cria 1 exercício onde os sons são IGUAIS
-  for (let i = 0; i < 1; i++) {
-    const parAleatorio = pares[Math.floor(Math.random() * pares.length)];
-    const usarBateria = Math.random() < 0.5;
-    const mesmoSrc = usarBateria ? parAleatorio.bateria : parAleatorio.melodia;
+  // 2. 1 exercício onde os sons são IGUAIS
+  const parIgual = pares[Math.floor(Math.random() * pares.length)];
+  exerciciosBrutos.push({
+    stage: 3,
+    title: `Ritmo — ${parIgual.label}`,
+    target: 'IGUAL',
+    soundA: { label: 'Som 01', src: parIgual.original },
+    soundB: { label: 'Som 02', src: parIgual.original },
+    correctAnswer: 'EQUAL',
+    difficulty: 'difícil',
+  });
 
-    exerciciosBrutos.push({
-      stage: 3,
-      title: parAleatorio.titulo,
-      target: 'IGUAL',
-      soundA: { label: "Som 01", src: mesmoSrc },
-      soundB: { label: "Som 02", src: mesmoSrc },
-      correctAnswer: 'EQUAL',
-      difficulty: 'difícil'
-    });
-  }
-
-  // 3. Embaralha o array completo
+  // 3. Embaralha e atribui IDs + números de questão
   const embaralhados = exerciciosBrutos.sort(() => Math.random() - 0.5);
 
-  // 4. Atribui IDs (iniciando em 250 para diferenciar) e números de questão definitivos
   return embaralhados.map((ex, indice) => ({
     ...ex,
     id: 250 + indice + 1,
-    questionNumber: indice + 1
+    questionNumber: indice + 1,
   }));
 };
