@@ -5,6 +5,7 @@ import { ModeloEtapaCompleta } from '@/components/ModeloEtapaCompleta';
 import { useSessaoExercicio } from '@/hooks/useSessaoExercicio';
 import { obterRotuloOpcao } from '@/utils/ajudaMundo1';
 import { getWorld2OptionLabel } from '@/utils/ajudaMundo2';
+import { getWorld3OptionLabel } from '@/utils/ajudaMundo3';
 import { PropsPainelExercicio } from '@/components/exercicio/exercicio.types';
 import { useEtapaAtiva } from '@/hooks/useEtapaAtiva';
 import { calcularRotuloAlvo } from '@/utils/rotulosUtils';
@@ -18,6 +19,7 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
   const { etapaSelecionada, setEtapaSelecionada } = useEtapaAtiva(noAtivo, mundoAtual);
 
   const eMundoDois = mundoAtual === 'mundo2';
+  const eMundoTres = mundoAtual === 'mundo3';
 
   // Etapas concluídas neste nó (visual amarelo, sem bloquear refazer)
   const chaveEtapasConcluidas = `anticifras_etapas_concluidas_${mundoAtual}_${noAtivo}`;
@@ -117,6 +119,9 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
     if (noLower.includes('dura') && etapaSelecionada === 3) {
       return `Som ${letra} é a sequência correta`;
     }
+    if (eMundoTres) {
+      return getWorld3OptionLabel(letra, exercicioAtual, etapaSelecionada);
+    }
     if (eMundoDois) {
       return getWorld2OptionLabel(letra, exercicioAtual);
     }
@@ -124,7 +129,9 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
   };
 
   const noLower = noAtivo.toLowerCase();
-  const mostraSeletorEtapas = eMundoDois || noLower.includes('altura') || noLower.includes('densidade') || noLower.includes('dura') || noLower.includes('intensidade') || noLower.includes('timbre') || noLower.includes('harmonia') || noLower.includes('ritmo') || noLower.includes('melodia');
+  const audioReferencia = exercicioAtual.referenceAudio || exercicioAtual.somReferencia;
+  const eExtracaoPulsoComReferencia = eMundoTres && noLower.includes('pulsacao') && etapaSelecionada === 2;
+  const mostraSeletorEtapas = eMundoDois || eMundoTres || noLower.includes('altura') || noLower.includes('densidade') || noLower.includes('dura') || noLower.includes('intensidade') || noLower.includes('timbre') || noLower.includes('harmonia') || noLower.includes('ritmo') || noLower.includes('melodia');
   const totalExercicios = exerciciosEtapa.length;
 
   return (
@@ -177,9 +184,8 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
             </div>
           </div>
 
-          {/* Título & Progresso */}
-          <div className="flex justify-between items-baseline mb-4">
-            <h2 className="text-headline-md font-headline-md text-on-surface">{exercicioAtual.titulo}</h2>
+          {/* Progresso */}
+          <div className="flex justify-end items-baseline mb-4">
             <span className="text-xs font-label-mono text-on-surface-variant">
               Exercício {indiceAtual + 1} de {totalExercicios}
             </span>
@@ -194,6 +200,22 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
               {renderizarInstrucao()}
             </div>
           </div>
+
+          {/* Referência / Ancoragem Opcional (Pulsação) */}
+          {audioReferencia && (
+            <button
+              type="button"
+              onClick={() => tocarSom(audioReferencia)}
+              className="w-full mb-3 bg-primary/10 border border-primary/40 p-3 rounded-lg text-left hover:border-primary transition-colors cursor-pointer"
+            >
+              <div className="text-caption-signal font-caption-signal text-primary uppercase">
+                {audioReferencia?.rotulo || audioReferencia?.label || 'Referência Musical + Pulso'}
+              </div>
+              <div className="font-title-sm font-bold text-on-surface text-sm mt-1 flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-base text-primary">graphic_eq</span> Tocar Referência
+              </div>
+            </button>
+          )}
 
           {/* Player de Sons */}
           <div className="grid grid-cols-2 gap-3 mb-5">
@@ -229,7 +251,7 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
             {[
               { id: 'A', label: obterRotuloOpcaoPersonalizado('A') },
               { id: 'B', label: obterRotuloOpcaoPersonalizado('B') },
-              { id: 'EQUAL', label: 'Ambos são iguais' }
+              ...(!eExtracaoPulsoComReferencia ? [{ id: 'EQUAL', label: 'Ambos são iguais' }] : [])
             ].map((opcao) => (
               <button
                 type="button"

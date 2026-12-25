@@ -99,9 +99,9 @@ export default function Home() {
                 />
               </section>
 
-              {/* Lado Direito: Mostra os exercícios ou o aviso de construção para os mundos sem exercícios (3, 4 e 5) */}
+              {/* Lado Direito: Mostra os exercícios (mundos 1, 2 e 3) ou o aviso de construção (4 e 5) */}
               <div className="xl:col-span-5 w-full">
-                {mundoAtual === 'mundo3' || mundoAtual === 'mundo4' || mundoAtual === 'mundo5' ? (
+                {mundoAtual === 'mundo4' || mundoAtual === 'mundo5' ? (
                   <div className="w-full bg-surface-container/70 border border-outline-variant/40 rounded-xl p-8 text-center flex flex-col items-center justify-center gap-4 min-h-[400px]">
                     <div className="w-14 h-14 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-primary text-2xl">
                       🚧

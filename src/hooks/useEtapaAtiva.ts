@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export function useEtapaAtiva(noAtivo: string, mundoAtual?: 'mundo1' | 'mundo2') {
+export function useEtapaAtiva(noAtivo: string, mundoAtual?: 'mundo1' | 'mundo2' | 'mundo3') {
   // Estado para a etapa selecionada (E1, E2 ou E3)
   const [etapaSelecionada, setEtapaSelecionada] = useState<number>(1);
 

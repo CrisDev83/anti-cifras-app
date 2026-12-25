@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { playSound, stopCurrentAudio } from '@/utils/audioPlayer';
 import { buscarExerciciosParaNo } from '@/utils/ajudaMundo1';
 import { fetchWorld2Exercises } from '@/utils/ajudaMundo2';
+import { fetchWorld3Exercises } from '@/utils/ajudaMundo3';
 
 export function useSessaoExercicio(
   noAtivo: string, 
@@ -21,6 +22,9 @@ export function useSessaoExercicio(
   const carregarExercicios = () => {
     if (mundoAtual === 'world2' || mundoAtual === 'mundo2') {
       return fetchWorld2Exercises(noAtivo);
+    }
+    if (mundoAtual === 'world3' || mundoAtual === 'mundo3') {
+      return fetchWorld3Exercises(noAtivo);
     }
     return buscarExerciciosParaNo(noAtivo);
   };
