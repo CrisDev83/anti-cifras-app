@@ -1,6 +1,12 @@
 // src/utils/instrucoesUtils.tsx
 import React from 'react';
 
+const ROTULO_PADRAO_TEMPO: Record<string, string> = {
+  '1f-1fr': '1 TEMPO FORTE E 1 FRACO',
+  '1f-2fr': '1 TEMPO FORTE E 2 FRACOS',
+  '1f-3fr': '1 TEMPO FORTE E 3 FRACOS',
+};
+
 export function obterInstrucaoDinamica(
   exercicioAtual: any, 
   etapaSelecionada: number, 
@@ -29,6 +35,37 @@ export function obterInstrucaoDinamica(
         <>
           Ouça os dois trechos e identifique qual deles traz a{' '}
           <span className="text-primary font-bold">MARCAÇÃO DA PULSAÇÃO APARENTE</span>.
+        </>
+      );
+    }
+    return <>Nenhum exercício configurado para esta etapa.</>;
+  }
+
+  if (noLower.includes('tempo')) {
+    if (etapaSelecionada === 1) {
+      const pulso = exercicioAtual?.target ?? rotuloAlvo;
+      return (
+        <>
+          Ouça os dois sons. Qual deles tem o{' '}
+          <span className="text-primary font-bold">TEMPO FORTE NO {pulso}</span>?
+        </>
+      );
+    }
+    if (etapaSelecionada === 2) {
+      if (exercicioAtual?.correctAnswer === 'EQUAL') {
+        return (
+          <>
+            Ouça os dois sons. Eles têm a{' '}
+            <span className="text-primary font-bold">MESMA CONTAGEM DE FORTE E FRACOS</span>?
+          </>
+        );
+      }
+      const chaveAlvo = String(exercicioAtual?.target ?? rotuloAlvo);
+      const alvoTexto = ROTULO_PADRAO_TEMPO[chaveAlvo] ?? chaveAlvo.toUpperCase();
+      return (
+        <>
+          Ouça os dois sons. Qual deles tem{' '}
+          <span className="text-primary font-bold">{alvoTexto}</span>?
         </>
       );
     }
