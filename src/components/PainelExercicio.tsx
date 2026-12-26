@@ -8,7 +8,7 @@ import { getWorld2OptionLabel } from '@/utils/ajudaMundo2';
 import { getWorld3OptionLabel } from '@/utils/ajudaMundo3';
 import { PropsPainelExercicio } from '@/components/exercicio/exercicio.types';
 import { useEtapaAtiva } from '@/hooks/useEtapaAtiva';
-import { calcularRotuloAlvo } from '@/utils/rotulosUtils';
+import { calcularRotuloAlvo } from '../utils/rotulosUtils';
 import { obterInstrucaoDinamica } from '@/utils/instrucoesUtils';
 
 // Em modo de teste, limpa o amarelo das etapas ao recarregar a página

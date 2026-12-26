@@ -4,6 +4,10 @@ import {
   generateTempoStageOne,
   generateTempoStageTwo,
 } from '@/data/mundo3/tempoForte';
+import {
+  etapa1Exercises as gerarEtapaUmSwingStraight,
+  etapa2Exercises as gerarEtapaDoisSwingStraight,
+} from '@/data/mundo3/swingStraight';
 
 const WORLD3_NODE_LOADERS: Record<string, (stage?: number) => any[]> = {
   pulsacao: (stage = 1) =>
@@ -13,10 +17,23 @@ const WORLD3_NODE_LOADERS: Record<string, (stage?: number) => any[]> = {
     if (stage === 2) return [...generateTempoStageTwo()];
     return [];
   },
+  swing: (stage = 1) => {
+    if (stage === 1) return [...gerarEtapaUmSwingStraight];
+    if (stage === 2) return [...gerarEtapaDoisSwingStraight];
+    return [];
+  },
+  swingstraight: (stage = 1) => {
+    if (stage === 1) return [...gerarEtapaUmSwingStraight];
+    if (stage === 2) return [...gerarEtapaDoisSwingStraight];
+    return [];
+  },
 };
 
 export const fetchWorld3Exercises = (node: string, stage: number = 1): any[] => {
-  const loader = WORLD3_NODE_LOADERS[node.trim().toLowerCase()];
+  const normalized = node.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+  const loader =
+    WORLD3_NODE_LOADERS[normalized] ??
+    (normalized.includes('swing') ? WORLD3_NODE_LOADERS.swing : undefined);
   return loader ? loader(stage) : [];
 };
 
@@ -48,6 +65,15 @@ export const getWorld3Instruction = (activeNode: string, selectedStage: number):
     }
     if (selectedStage === 2) {
       return 'Ouça os dois sons (no mesmo andamento) e identifique qual tem a contagem de forte e fracos pedida, ou se ambos são iguais.';
+    }
+  }
+
+  if (normalizedNode.includes('swing') || normalizedNode.includes('straight')) {
+    if (selectedStage === 1) {
+      return 'Ouça o chimbal nos dois trechos e identifique qual tem o feel pedido (Reto ou Swing).';
+    }
+    if (selectedStage === 2) {
+      return 'Ouça os dois grooves de bateria e identifique qual tem o feel pedido (Reto ou Swing), ou se ambos são iguais.';
     }
   }
 

@@ -7,6 +7,11 @@ const ROTULO_PADRAO_TEMPO: Record<string, string> = {
   '1f-3fr': '1 TEMPO FORTE E 3 FRACOS',
 };
 
+const ROTULO_PADRAO_SWING: Record<string, string> = {
+  RETO: 'RETO',
+  SWING: 'SWING',
+};
+
 export function obterInstrucaoDinamica(
   exercicioAtual: any, 
   etapaSelecionada: number, 
@@ -70,6 +75,29 @@ export function obterInstrucaoDinamica(
       );
     }
     return <>Nenhum exercício configurado para esta etapa.</>;
+  }
+
+  if (noLower.includes('swing') || noLower.includes('straight')) {
+    if (etapaSelecionada !== 1 && etapaSelecionada !== 2) {
+      return <>Nenhum exercício configurado para esta etapa.</>;
+    }
+
+    const contexto =
+      etapaSelecionada === 1
+        ? 'o chimbal nos dois trechos'
+        : 'os dois grooves de bateria';
+
+    const chaveAlvo = String(exercicioAtual?.target ?? rotuloAlvo ?? '')
+      .trim()
+      .toUpperCase();
+    const feelTexto = ROTULO_PADRAO_SWING[chaveAlvo] ?? chaveAlvo;
+
+    return (
+      <>
+        Ouça {contexto}. Qual deles tem o feel{' '}
+        <span className="text-primary font-bold">{feelTexto}</span>?
+      </>
+    );
   }
 
   // 1. Instrução específica para a Etapa 3 de Altura (Mundo 1 / Geral)
