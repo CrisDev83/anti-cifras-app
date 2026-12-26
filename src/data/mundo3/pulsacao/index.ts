@@ -1,2 +1,3 @@
 export * from './types';
-export { exerciciosPulsacaoEtapa1, gerarEtapaUmPulsacao } from './etapa1';
+export { gerarEtapaUmPulsacao } from './etapa1';
+export { exerciciosPulsacaoEtapa2, gerarEtapaDoisPulsacao } from './etapa2';

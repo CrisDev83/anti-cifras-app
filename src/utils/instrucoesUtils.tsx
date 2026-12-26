@@ -12,20 +12,27 @@ export function obterInstrucaoDinamica(
 
   // 0. Regras para o Mundo 3 (Pulsação, Compasso, Duração de Figuras, Grooves/Estilos)
   if (noLower.includes('pulsacao')) {
-    if (etapaSelecionada === 2) {
+    if (etapaSelecionada === 1) {
+      const pergunta =
+        exercicioAtual?.pergunta === 'MAIS_LENTO'
+          ? 'ANDAMENTO MAIS LENTO'
+          : 'ANDAMENTO MAIS RÁPIDO';
       return (
         <>
-          Ouça a referência e escolha qual opção traz o{' '}
-          <span className="text-primary font-bold">PULSO ISOLADO</span> correspondente.
+          Ouça os dois trechos e identifique qual tem o{' '}
+          <span className="text-primary font-bold">{pergunta}</span>.
         </>
       );
     }
-    return (
-      <>
-        Ouça os dois trechos e identifique qual deles traz a{' '}
-        <span className="text-primary font-bold">MARCAÇÃO DA PULSAÇÃO APARENTE</span>.
-      </>
-    );
+    if (etapaSelecionada === 2) {
+      return (
+        <>
+          Ouça os dois trechos e identifique qual deles traz a{' '}
+          <span className="text-primary font-bold">MARCAÇÃO DA PULSAÇÃO APARENTE</span>.
+        </>
+      );
+    }
+    return <>Nenhum exercício configurado para esta etapa.</>;
   }
 
   // 1. Instrução específica para a Etapa 3 de Altura (Mundo 1 / Geral)

@@ -24,7 +24,7 @@ export function useSessaoExercicio(
       return fetchWorld2Exercises(noAtivo);
     }
     if (mundoAtual === 'world3' || mundoAtual === 'mundo3') {
-      return fetchWorld3Exercises(noAtivo);
+      return fetchWorld3Exercises(noAtivo, etapaSelecionada);
     }
     return buscarExerciciosParaNo(noAtivo);
   };
