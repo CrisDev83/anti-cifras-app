@@ -1,40 +1,40 @@
 // src/data/mundo3/swingStraight/etapa3.ts
 import { SwingExercise } from './types';
 
+const BASE_PATH = '/audio/swingStraight/etapa3';
+
 export const gerarEtapaTresSwingStraight = (): SwingExercise[] => {
   const pares = [
     {
-      title: '',
-      reto: '/audio/swingStraight/etapa3/bloco1Reto-85bpm.mp3',
-      swing: '/audio/swingStraight/etapa3/bloco1Swing-85bpm.mp3',
+      title: 'Banda',
+      reto: `${BASE_PATH}/bandaReto.mp3`,
+      swing: `${BASE_PATH}/bandaSwing.mp3`,
     },
     {
-      title: '',
-      reto: '/audio/swingStraight/etapa3/bloco2Reto-120bpm.mp3',
-      swing: '/audio/swingStraight/etapa3/bloco2Swing-120bpm.mp3',
+      title: 'Banda',
+      reto: `${BASE_PATH}/banda2Reto.mp3`,
+      swing: `${BASE_PATH}/banda2Swing.mp3`,
     },
     {
-      title: '',
-      reto: '/audio/swingStraight/etapa3/bloco3Reto-80bpm.mp3',
-      swing: '/audio/swingStraight/etapa3/bloco3Swing-80bpm.mp3',
+      title: 'Guitarra',
+      reto: `${BASE_PATH}/guitarReto.mp3`,
+      swing: `${BASE_PATH}/guitarSwing.mp3`,
     },
     {
-      title: '',
-      reto: '/audio/swingStraight/etapa3/bloco4Reto-62bpm.mp3',
-      swing: '/audio/swingStraight/etapa3/bloco4Swing-62bpm.mp3',
+      title: 'Piano',
+      reto: `${BASE_PATH}/pianoReto.mp3`,
+      swing: `${BASE_PATH}/pianoSwing.mp3`,
     },
-    {
-      title: '',
-      reto: '/audio/swingStraight/etapa3/bloco5Reto-95bpm.mp3',
-      swing: '/audio/swingStraight/etapa3/bloco5Swing-95bpm.mp3',
-    },
+    
   ];
 
   const exerciciosBrutos: Omit<SwingExercise, 'id' | 'questionNumber'>[] = [];
 
-  // 1. Contraste normal (4 questões, sem repetir bloco/BPM)
+  // 1. Contraste normal (usa todos os pares disponíveis sem estourar o array)
   const paresEmbaralhados = [...pares].sort(() => Math.random() - 0.5);
-  for (let i = 0; i < 4; i++) {
+  const qtdContraste = Math.min(4, paresEmbaralhados.length);
+
+  for (let i = 0; i < qtdContraste; i++) {
     const par = paresEmbaralhados[i];
     const isSwingA = Math.random() < 0.5;
     const srcA = isSwingA ? par.swing : par.reto;
@@ -61,7 +61,7 @@ export const gerarEtapaTresSwingStraight = (): SwingExercise[] => {
     });
   }
 
-  // 2. Caso IGUAL (1 questão, mesmo arquivo nos dois lados)
+  // 2. Caso IGUAL (mesmo arquivo nos dois lados)
   const parIgual = pares[Math.floor(Math.random() * pares.length)];
   const usarSwing = Math.random() < 0.5;
   const mesmaFonte = usarSwing ? parIgual.swing : parIgual.reto;
