@@ -1,5 +1,6 @@
 // src/utils/instrucoesUtils.tsx
 import React from 'react';
+import { COMPASSO_LABELS } from '@/data/mundo3/compasso';
 
 const ROTULO_PADRAO_TEMPO: Record<string, string> = {
   '1f-1fr': '1 TEMPO FORTE E 1 FRACO',
@@ -78,14 +79,20 @@ export function obterInstrucaoDinamica(
   }
 
   if (noLower.includes('swing') || noLower.includes('straight')) {
-    if (etapaSelecionada !== 1 && etapaSelecionada !== 2) {
+    if (
+      etapaSelecionada !== 1 &&
+      etapaSelecionada !== 2 &&
+      etapaSelecionada !== 3
+    ) {
       return <>Nenhum exercício configurado para esta etapa.</>;
     }
 
     const contexto =
       etapaSelecionada === 1
         ? 'o chimbal nos dois trechos'
-        : 'os dois grooves de bateria';
+        : etapaSelecionada === 2
+          ? 'os dois grooves de bateria'
+          : 'os dois trechos musicais';
 
     const chaveAlvo = String(exercicioAtual?.target ?? rotuloAlvo ?? '')
       .trim()
@@ -94,8 +101,41 @@ export function obterInstrucaoDinamica(
 
     return (
       <>
-        Ouça {contexto}. Qual deles tem o feel{' '}
+        Ouça {contexto}. Qual deles tem a sensação{' '}
         <span className="text-primary font-bold">{feelTexto}</span>?
+      </>
+    );
+  }
+
+  if (noLower.includes('compasso')) {
+    if (etapaSelecionada !== 1 && etapaSelecionada !== 2) {
+      return <>Nenhum exercício configurado para esta etapa.</>;
+    }
+
+    if (exercicioAtual?.correctAnswer === 'EQUAL') {
+      return (
+        <>
+          Ouça os dois trechos. Eles têm o{' '}
+          <span className="text-primary font-bold">MESMO COMPASSO</span>?
+        </>
+      );
+    }
+
+    const contexto =
+      etapaSelecionada === 1
+        ? 'os dois trechos'
+        : 'os dois grooves de bateria';
+
+    const chaveAlvo = String(exercicioAtual?.target ?? rotuloAlvo ?? '')
+      .trim()
+      .toUpperCase();
+    const formulaTexto =
+      COMPASSO_LABELS[chaveAlvo as keyof typeof COMPASSO_LABELS] ?? chaveAlvo;
+
+    return (
+      <>
+        Ouça {contexto}. Qual deles tem compasso{' '}
+        <span className="text-primary font-bold">{formulaTexto.toUpperCase()}</span>?
       </>
     );
   }

@@ -40,11 +40,14 @@ export default function Home() {
       // 1. Normaliza o ID para minúsculas para prevenir falhas por letras maiúsculas (ex: "Altura" vs "altura")
       const idLower = (no.id || '').toLowerCase();
 
-      // 2. Verifica se é um nó de 3 etapas (incluindo densidade)
-      const isTresEtapas = ['altura', 'duracao', 'timbre', 'intensidade', 'densidade'].includes(idLower);
+      // 2. Preserva a regra de 3 etapas exclusivamente para o Mundo 1 (sem quebrar outros mundos)
+      const isTresEtapasMundo1 =
+        mundoAtual === 'mundo1' &&
+        ['altura', 'duracao', 'timbre', 'intensidade', 'densidade'].includes(idLower);
 
-      // 3. PRIORIDADE ABSOLUTA: Se for de 3 etapas, força 3. Caso contrário, lê do objeto ou assume 2.
-      const totalEtapasDoNo = isTresEtapas ? 3 : ((no as any).totalEtapas || 2);
+      // 3. Respeita o totalEtapas nativo do nó quando definido; senão aplica fallback do Mundo 1 ou 2
+      const totalEtapasDoNo =
+        (no as any).totalEtapas ?? (isTresEtapasMundo1 ? 3 : 2);
 
       return {
         ...no,
@@ -52,7 +55,7 @@ export default function Home() {
         progresso: obterTextoProgresso(idLower, totalEtapasDoNo),
       };
     });
-  }, [nosBrutos, progressoNos, obterTextoProgresso]);
+  }, [nosBrutos, mundoAtual, progressoNos, obterTextoProgresso]);
 
   // Função para mudar de mundo e redefinir o nó ativo inicial
   const aoSelecionarMundo = (mundo: 'mundo1' | 'mundo2' | 'mundo3' | 'mundo4' | 'mundo5') => {

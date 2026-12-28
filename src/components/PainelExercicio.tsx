@@ -163,7 +163,7 @@ export function PainelExercicio({ noAtivo, mundoAtual = 'mundo1', aoConcluirEtap
                     E2
                   </button>
                   {/* Botão E3 ativado para nós com 3 etapas */}
-                  {(noLower.includes('altura') || noLower.includes('dura') || noLower.includes('timbre') || noLower.includes('intensidade') || noLower.includes('densidade') || noLower.includes('harmonia') || noLower.includes('ritmo') || noLower.includes('melodia')) && (
+                  {(noLower.includes('altura') || noLower.includes('dura') || noLower.includes('timbre') || noLower.includes('intensidade') || noLower.includes('densidade') || noLower.includes('harmonia') || noLower.includes('ritmo') || noLower.includes('melodia') || noLower === 'swingstraight') && (
                     <button
                       type="button"
                       onClick={() => aoSelecionarEtapa(3)}

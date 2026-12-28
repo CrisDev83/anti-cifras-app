@@ -13,7 +13,7 @@ export const nosMundo3 = [
     icon: 'swap_horiz',
     left: '75%',
     top: '30%',
-    totalEtapas: 2,
+    totalEtapas: 3,
   },
   {
     id: 'compasso',
@@ -32,8 +32,8 @@ export const nosMundo3 = [
     totalEtapas: 2,
   },
   {
-    id: 'duracaoFiguras',
-    label: 'Duração e Figuras',
+    id: 'figuras',
+    label: 'Figuras',
     icon: 'timer',
     left: '50%',
     top: '85%',

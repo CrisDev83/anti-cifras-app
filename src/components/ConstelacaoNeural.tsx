@@ -29,13 +29,14 @@ const obterTotalEtapas = (idNo: string): number => {
   // Altura, Duração, Timbre, Intensidade, Densidade, Ritmo, Melodia e Harmonia passam a ter 3 etapas
   if (
     lower.includes('altura') || 
-    lower.includes('dura') || 
+    lower.includes('duracao') || 
     lower.includes('timbre') || 
     lower.includes('intensidade') || 
     lower.includes('densidade') ||
     lower.includes('ritmo') ||
     lower.includes('melodia') ||
-    lower.includes('harmonia') // <-- Adicionado aqui!
+    lower.includes('harmonia') ||
+    lower.includes('swingstraight')// <-- Adicionado aqui!
   ) {
     return 3;
   }
