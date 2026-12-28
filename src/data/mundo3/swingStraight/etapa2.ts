@@ -4,34 +4,34 @@ export const gerarEtapaDoisSwingStraight = (): SwingExercise[] => {
   const pares = [
     {
       title: '',
-      reto: '/audio/swingStraight/etapa2/groove-reto-78.mp3',
-      swing: '/audio/swingStraight/etapa2/groove-swing-78.mp3',
+      reto: '/audio/swingStraight/etapa2/groove1Reto-85bpm.mp3',
+      swing: '/audio/swingStraight/etapa2/groove1Swing-85bpm.mp3',
     },
     {
       title: '',
-      reto: '/audio/swingStraight/etapa2/groove-reto-100.mp3',
-      swing: '/audio/swingStraight/etapa2/groove-swing-100.mp3',
+      reto: '/audio/swingStraight/etapa2/groove2Reto-120bpm.mp3',
+      swing: '/audio/swingStraight/etapa2/groove2Swing-120bpm.mp3',
     },
     {
       title: '',
-      reto: '/audio/swingStraight/etapa2/groove-reto-115.mp3',
-      swing: '/audio/swingStraight/etapa2/groove-swing-115.mp3',
+      reto: '/audio/swingStraight/etapa2/groove3Reto-80bpm.mp3',
+      swing: '/audio/swingStraight/etapa2/groove3Swing-80bpm.mp3',
     },
     {
       title: '',
-      reto: '/audio/swingStraight/etapa2/groove-reto-128.mp3',
-      swing: '/audio/swingStraight/etapa2/groove-swing-128.mp3',
+      reto: '/audio/swingStraight/etapa2/groove4Reto-62bpm.mp3',
+      swing: '/audio/swingStraight/etapa2/groove4Swing-62bpm.mp3',
     },
     {
       title: '',
-      reto: '/audio/swingStraight/etapa2/groove-reto-140.mp3',
-      swing: '/audio/swingStraight/etapa2/groove-swing-140.mp3',
+      reto: '/audio/swingStraight/etapa2/groove5Reto-95bpm.mp3',
+      swing: '/audio/swingStraight/etapa2/groove5Swing-95bpm.mp3',
     },
   ];
 
   const exerciciosBrutos: Omit<SwingExercise, 'id' | 'questionNumber'>[] = [];
 
-  // 1. Contraste normal (4 questões, sem repetir BPM)
+  // 1. Contraste normal (4 questões, sem repetir groove/BPM)
   const paresEmbaralhados = [...pares].sort(() => Math.random() - 0.5);
   for (let i = 0; i < 4; i++) {
     const par = paresEmbaralhados[i];
@@ -60,7 +60,7 @@ export const gerarEtapaDoisSwingStraight = (): SwingExercise[] => {
     });
   }
 
-  // 2. Caso IGUAL (1 questão, mesmo arquivo/BPM nos dois lados)
+  // 2. Caso IGUAL (1 questão, mesmo arquivo nos dois lados)
   const parIgual = pares[Math.floor(Math.random() * pares.length)];
   const usarSwing = Math.random() < 0.5;
   const mesmaFonte = usarSwing ? parIgual.swing : parIgual.reto;

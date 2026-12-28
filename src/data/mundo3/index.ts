@@ -9,7 +9,7 @@ export const nosMundo3 = [
   },
   {
     id: 'swingStraight',
-    label: 'Swing vs. Straight',
+    label: 'Swing',
     icon: 'swap_horiz',
     left: '75%',
     top: '30%',
@@ -25,7 +25,7 @@ export const nosMundo3 = [
   },
   {
     id: 'tempo',
-    label: 'Tempo Forte e Fraco',
+    label: 'Tempo Forte',
     icon: 'bolt',
     left: '20%',
     top: '80%',
