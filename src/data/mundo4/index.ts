@@ -1,3 +1,5 @@
+export * from './intervalos';
+
 export const nosMundo4 = [
   {
     id: 'intervalos',
