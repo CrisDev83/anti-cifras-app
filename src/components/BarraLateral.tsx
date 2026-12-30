@@ -5,8 +5,8 @@ import React, { useState } from 'react';
 interface PropsBarraLateral {
   mundoAtual: 'mundo1' | 'mundo2' | 'mundo3' | 'mundo4' | 'mundo5';
   aoSelecionarMundo: (mundo: 'mundo1' | 'mundo2' | 'mundo3' | 'mundo4' | 'mundo5') => void;
-  vistaAtual?: 'treino' | 'afinador';
-  aoSelecionarVista?: (vista: 'treino' | 'afinador') => void;
+  vistaAtual?: 'treino' | 'afinador' | 'rankings' | 'configuracoes';
+  aoSelecionarVista?: (vista: 'treino' | 'afinador' | 'rankings' | 'configuracoes') => void;
 }
 
 export function BarraLateral({ mundoAtual, aoSelecionarMundo, vistaAtual = 'treino', aoSelecionarVista }: PropsBarraLateral) {
@@ -111,12 +111,28 @@ export function BarraLateral({ mundoAtual, aoSelecionarMundo, vistaAtual = 'trei
           >
             🎸 Afinador
           </button>
-          <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-label-mono font-label-mono text-xs transition-colors">
+          <button
+            type="button"
+            onClick={() => aoSelecionarVista?.('rankings')}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded text-left transition-colors cursor-pointer text-label-mono font-label-mono text-xs ${
+              vistaAtual === 'rankings'
+                ? 'text-primary bg-primary/10 border-l-2 border-primary font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+            }`}
+          >
             🏆 Rankings
-          </a>
-          <a href="#" className="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-label-mono font-label-mono text-xs transition-colors">
+          </button>
+          <button
+            type="button"
+            onClick={() => aoSelecionarVista?.('configuracoes')}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded text-left transition-colors cursor-pointer text-label-mono font-label-mono text-xs ${
+              vistaAtual === 'configuracoes'
+                ? 'text-primary bg-primary/10 border-l-2 border-primary font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+            }`}
+          >
             ⚙️ Configurações
-          </a>
+          </button>
         </nav>
       </div>
     </aside>

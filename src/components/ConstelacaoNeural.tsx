@@ -14,7 +14,8 @@ export interface ItemNo {
   progresso?: string;
   progress?: string;
   etapasConcluidas?: number; 
-  totalEtapas?: number;      
+  totalEtapas?: number;
+  bloqueado?: boolean;
 }
 
 interface PropConstelacaoNeural {
@@ -81,6 +82,7 @@ export function ConstelacaoNeural({ noAtivo, aoSelecionarNo, nos }: PropConstela
           {nos.map((noA, indexA) =>
             nos.slice(indexA + 1).map((noB) => {
               const estaAtivo = noAtivo === noA.id || noAtivo === noB.id;
+              const algumBloqueado = Boolean(noA.bloqueado || noB.bloqueado);
               
               return (
                 <line
@@ -89,9 +91,9 @@ export function ConstelacaoNeural({ noAtivo, aoSelecionarNo, nos }: PropConstela
                   y1={noA.top}
                   x2={noB.left}
                   y2={noB.top}
-                  stroke={estaAtivo ? '#4cd7f6' : '#869397'}
-                  strokeOpacity={estaAtivo ? '0.5' : '0.25'}
-                  strokeWidth={estaAtivo ? '1.5' : '1.2'}
+                  stroke={estaAtivo && !algumBloqueado ? '#4cd7f6' : '#869397'}
+                  strokeOpacity={algumBloqueado ? '0.12' : estaAtivo ? '0.5' : '0.25'}
+                  strokeWidth={estaAtivo && !algumBloqueado ? '1.5' : '1.2'}
                   strokeDasharray="4 4"
                 />
               );
@@ -101,7 +103,8 @@ export function ConstelacaoNeural({ noAtivo, aoSelecionarNo, nos }: PropConstela
 
         {/* Renderização Dinâmica dos Nós com Fallbacks Seguros */}
         {nos.map((no) => {
-          const estaAtivo = noAtivo === no.id;
+          const bloqueado = Boolean(no.bloqueado);
+          const estaAtivo = !bloqueado && noAtivo === no.id;
           const rotuloFinal = no.rotulo || no.label || no.id;
           const iconeFinal = no.icone || no.icon || ICONES_PADRAO[no.id] || 'radio_button_checked';
           
@@ -120,57 +123,69 @@ export function ConstelacaoNeural({ noAtivo, aoSelecionarNo, nos }: PropConstela
           const progressoExibido = `${Math.min(concluidas, totalEtapasReal)}/${totalEtapasReal}`;
           
           // Verifica se o nó está totalmente concluído com base no total correto
-          const estaCompleto = concluidas >= totalEtapasReal;
+          const estaCompleto = !bloqueado && concluidas >= totalEtapasReal;
 
           return (
             <div 
               key={no.id}
               onClick={() => aoSelecionarNo(no.id)}
-              className="absolute z-10 flex flex-col items-center group cursor-pointer" 
+              className={`absolute z-10 flex flex-col items-center group cursor-pointer ${
+                bloqueado ? 'opacity-55' : ''
+              }`} 
               style={{ left: no.left, top: no.top, transform: 'translate(-50%, -50%)' }}
             >
-              <div className={`relative w-16 h-16 rounded-xl bg-surface-container/90 border-2 transition-all group-hover:scale-110 flex items-center justify-center ${
-                estaCompleto 
-                  ? 'border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.4)] bg-amber-950/20' 
-                  : estaAtivo 
-                    ? 'border-primary shadow-[0_0_16px_rgba(76,215,246,0.4)]' 
-                    : 'border-outline-variant/50 hover:border-primary/60'
+              <div className={`relative w-16 h-16 rounded-xl border-2 transition-all group-hover:scale-105 flex items-center justify-center ${
+                bloqueado
+                  ? 'bg-surface-container-lowest/90 border-outline-variant/30'
+                  : estaCompleto 
+                    ? 'border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.4)] bg-amber-950/20' 
+                    : estaAtivo 
+                      ? 'border-primary shadow-[0_0_16px_rgba(76,215,246,0.4)] bg-surface-container/90' 
+                      : 'border-outline-variant/50 hover:border-primary/60 bg-surface-container/90'
               }`}>
                 <span className={`material-symbols-outlined text-2xl ${
-                  estaCompleto 
-                    ? 'text-amber-400' 
-                    : estaAtivo 
-                      ? 'text-primary' 
-                      : 'text-on-surface-variant'
+                  bloqueado
+                    ? 'text-on-surface-variant/60'
+                    : estaCompleto 
+                      ? 'text-amber-400' 
+                      : estaAtivo 
+                        ? 'text-primary' 
+                        : 'text-on-surface-variant'
                 }`}>
-                  {iconeFinal}
+                  {bloqueado ? 'lock' : iconeFinal}
                 </span>
                 <span className={`absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full text-[10px] font-label-mono font-bold shadow-md ${
-                  estaCompleto 
-                    ? 'bg-amber-400 text-slate-950' 
-                    : 'bg-primary text-on-primary'
+                  bloqueado
+                    ? 'bg-surface-container-highest text-amber-300 border border-amber-400/40'
+                    : estaCompleto 
+                      ? 'bg-amber-400 text-slate-950' 
+                      : 'bg-primary text-on-primary'
                 }`}>
-                  {progressoExibido}
+                  {bloqueado ? 'PRO' : progressoExibido}
                 </span>
               </div>
               <div className="mt-2 flex flex-col items-center">
                 <span className={`text-xs font-title-sm font-bold tracking-wide text-center ${
-                  estaCompleto 
-                    ? 'text-amber-400' 
-                    : estaAtivo 
-                      ? 'text-primary' 
-                      : 'text-on-surface'
+                  bloqueado
+                    ? 'text-on-surface-variant'
+                    : estaCompleto 
+                      ? 'text-amber-400' 
+                      : estaAtivo 
+                        ? 'text-primary' 
+                        : 'text-on-surface'
                 }`}>
                   {rotuloFinal}
                 </span>
                 <span className={`text-[10px] font-caption-signal flex items-center gap-1 mt-0.5 ${
-                  estaCompleto 
-                    ? 'text-amber-400 font-semibold' 
-                    : estaAtivo 
-                      ? 'text-tertiary' 
-                      : 'text-on-surface-variant'
+                  bloqueado
+                    ? 'text-amber-300/90 font-semibold'
+                    : estaCompleto 
+                      ? 'text-amber-400 font-semibold' 
+                      : estaAtivo 
+                        ? 'text-tertiary' 
+                        : 'text-on-surface-variant'
                 }`}>
-                  {estaCompleto ? '★ Concluído' : estaAtivo ? '● Treinando' : 'Disponível'}
+                  {bloqueado ? '🔒 Pro' : estaCompleto ? '★ Concluído' : estaAtivo ? '● Treinando' : 'Disponível'}
                 </span>
               </div>
             </div>

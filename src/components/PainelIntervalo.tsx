@@ -6,6 +6,12 @@ import { useSessaoExercicio } from '@/hooks/useSessaoExercicio';
 import { PropsPainelExercicio } from '@/components/exercicio/exercicio.types';
 import { useEtapaAtiva } from '@/hooks/useEtapaAtiva';
 import { obterInstrucaoDinamica } from '@/utils/instrucoesUtils';
+import { ModoAcesso, podeAcessarEtapa } from '@/lib/acesso';
+
+interface PropsPainelIntervaloExtra extends PropsPainelExercicio {
+  modoAcesso?: ModoAcesso;
+  aoBloquearEtapa?: () => void;
+}
 
 const LIMPAR_ETAPAS_AO_RECARREGAR = true;
 
@@ -16,8 +22,10 @@ const CAMINHO_AUDIO_SOM_B_PADRAO = '/audio/intervalo/som-b.mp3';
 export function PainelIntervalo({
   noAtivo,
   mundoAtual = 'mundo4',
+  modoAcesso = 'gratuito',
+  aoBloquearEtapa,
   aoConcluirEtapa,
-}: PropsPainelExercicio) {
+}: PropsPainelIntervaloExtra) {
   const { etapaSelecionada, setEtapaSelecionada } = useEtapaAtiva(noAtivo, mundoAtual);
 
   const chaveEtapasConcluidas = `anticifras_etapas_concluidas_${mundoAtual}_${noAtivo}`;
@@ -116,14 +124,22 @@ export function PainelIntervalo({
 
   const aoSelecionarEtapa = (etapa: number) => {
     if (etapa === etapaSelecionada) return;
+    if (!podeAcessarEtapa(mundoAtual, noAtivo, etapa, modoAcesso)) {
+      aoBloquearEtapa?.();
+      return;
+    }
     setEtapaSelecionada(etapa);
     aoReiniciarEtapa?.();
   };
 
   const obterClasseEtapa = (etapa: number) => {
+    const bloqueada = !podeAcessarEtapa(mundoAtual, noAtivo, etapa, modoAcesso);
     const estaSelecionada = etapaSelecionada === etapa;
     const estaConcluida = etapasConcluidas.includes(etapa);
 
+    if (bloqueada) {
+      return 'bg-surface-container/60 text-on-surface-variant/50 border border-outline-variant/40';
+    }
     if (estaSelecionada) {
       return estaConcluida
         ? 'bg-primary/20 text-amber-300 border border-amber-400/70 shadow-sm'
@@ -147,16 +163,24 @@ export function PainelIntervalo({
               </span>
 
               <div className="flex items-center bg-surface-container-lowest border border-outline-variant/60 rounded-full p-0.5">
-                {[1, 2, 3].map((etapa) => (
-                  <button
-                    key={etapa}
-                    type="button"
-                    onClick={() => aoSelecionarEtapa(etapa)}
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${obterClasseEtapa(etapa)}`}
-                  >
-                    E{etapa}
-                  </button>
-                ))}
+                {[1, 2, 3].map((etapa) => {
+                  const bloqueada = !podeAcessarEtapa(mundoAtual, noAtivo, etapa, modoAcesso);
+                  return (
+                    <button
+                      key={etapa}
+                      type="button"
+                      onClick={() => aoSelecionarEtapa(etapa)}
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${obterClasseEtapa(etapa)}`}
+                    >
+                      <span>E{etapa}</span>
+                      {bloqueada && (
+                        <span className="material-symbols-outlined text-[12px] text-amber-300">
+                          lock
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -336,6 +360,10 @@ export function PainelIntervalo({
 
           const proximaEtapa = Math.min(etapaSelecionada + 1, 3);
           if (proximaEtapa !== etapaSelecionada) {
+            if (!podeAcessarEtapa(mundoAtual, noAtivo, proximaEtapa, modoAcesso)) {
+              aoBloquearEtapa?.();
+              return;
+            }
             setEtapaSelecionada(proximaEtapa);
             aoReiniciarEtapa?.();
           }

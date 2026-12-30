@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Cabecalho } from '@/components/Cabecalho';
 import { BarraLateral } from '@/components/BarraLateral';
 import { PrincipalMundo } from '@/components/PrincipalMundo';
@@ -8,12 +8,23 @@ import { ConstelacaoNeural } from '@/components/ConstelacaoNeural';
 import { PainelExercicio } from '@/components/PainelExercicio';
 import { PainelIntervalo } from '@/components/PainelIntervalo';
 import { PainelAfinador } from '@/components/PainelAfinador';
+import { RankingsView } from '@/components/RankingsView';
+import { ConfiguracoesView } from '@/components/ConfiguracoesView';
+import { SeletorModoDev } from '@/components/SeletorModoDev';
+import { BotaoWhatsAppPro } from '@/components/BotaoWhatsAppPro';
+import ModalAssinatura from '@/components/ModalAssinatura';
 import { nosMundo1 } from '@/data/mundo1';
 import { nosMundo2 } from '@/data/mundo2';
 import { nosMundo3 } from '@/data/mundo3';
 import { nosMundo4 } from '@/data/mundo4';
 import { nosMundo5 } from '@/data/mundo5';
 import { useProgressoMundo } from '@/hooks/useProgressoMundo';
+import {
+  ModoAcesso,
+  lerModoAcessoInicial,
+  salvarModoAcesso,
+  podeAcessarNo,
+} from '@/lib/acesso';
 
 export default function Home() {
   // Estado para controlar qual o mundo ativo (incluindo 'mundo5')
@@ -22,8 +33,26 @@ export default function Home() {
   // Estado para o nó ativo selecionado
   const [noAtivo, setNoAtivo] = useState<string>('altura');
 
-  // Estado para controlar se estamos no 'treino' ou no 'afinador'
-  const [vistaAtual, setVistaAtual] = useState<'treino' | 'afinador'>('treino');
+  // Estado para controlar a vista ativa no painel principal
+  const [vistaAtual, setVistaAtual] = useState<'treino' | 'afinador' | 'rankings' | 'configuracoes'>('treino');
+
+  // Modal de assinatura/apoio acionado pela tela de rankings ou configurações
+  const [modalAssinaturaAberto, setModalAssinaturaAberto] = useState(false);
+
+  // Modo de acesso para testes em DEV (gratuito / pro / admin)
+  const [modoAcesso, setModoAcesso] = useState<ModoAcesso>('gratuito');
+  const [motivoModal, setMotivoModal] = useState<'cabecalho' | 'no-pago'>('cabecalho');
+
+  useEffect(() => {
+    setModoAcesso(lerModoAcessoInicial());
+  }, []);
+
+  const aoMudarModoAcesso = (novoModo: ModoAcesso) => {
+    setModoAcesso(novoModo);
+    salvarModoAcesso(novoModo);
+  };
+
+  const isProOuAdmin = modoAcesso === 'pro' || modoAcesso === 'admin';
 
   // Hook centralizado de progresso unificado aqui no nível superior
   const { progressoNos, registrarConclusaoEtapaEspecifica, obterTextoProgresso } = useProgressoMundo();
@@ -54,9 +83,10 @@ export default function Home() {
         ...no,
         // Passa o ID normalizado e o teto correto para o hook de progresso
         progresso: obterTextoProgresso(idLower, totalEtapasDoNo),
+        bloqueado: !podeAcessarNo(mundoAtual, idLower, modoAcesso),
       };
     });
-  }, [nosBrutos, mundoAtual, progressoNos, obterTextoProgresso]);
+  }, [nosBrutos, mundoAtual, progressoNos, obterTextoProgresso, modoAcesso]);
 
   // Função para mudar de mundo e redefinir o nó ativo inicial
   const aoSelecionarMundo = (mundo: 'mundo1' | 'mundo2' | 'mundo3' | 'mundo4' | 'mundo5') => {
@@ -73,6 +103,15 @@ export default function Home() {
     } else {
       setNoAtivo('triades');
     }
+  };
+
+  const handleSelecionarNo = (noId: string) => {
+    if (!podeAcessarNo(mundoAtual, noId, modoAcesso)) {
+      setMotivoModal('no-pago');
+      setModalAssinaturaAberto(true);
+      return;
+    }
+    setNoAtivo(noId);
   };
 
   const eIntervaloMundo4 = mundoAtual === 'mundo4' && noAtivo.toLowerCase().includes('intervalo');
@@ -100,7 +139,7 @@ export default function Home() {
                 <PrincipalMundo mundoAtual={mundoAtual} />
                 <ConstelacaoNeural 
                   noAtivo={noAtivo} 
-                  aoSelecionarNo={setNoAtivo} 
+                  aoSelecionarNo={handleSelecionarNo} 
                   nos={nosAtuais}
                 />
               </section>
@@ -111,6 +150,11 @@ export default function Home() {
                   <PainelIntervalo
                     noAtivo={noAtivo as any}
                     mundoAtual={mundoAtual}
+                    modoAcesso={modoAcesso}
+                    aoBloquearEtapa={() => {
+                      setMotivoModal('no-pago');
+                      setModalAssinaturaAberto(true);
+                    }}
                     aoConcluirEtapa={(noId, etapa) => {
                       console.log('[HOME] Registando conclusão de etapa via PainelIntervalo:', { noId, etapa });
                       registrarConclusaoEtapaEspecifica(noId, etapa);
@@ -140,6 +184,33 @@ export default function Home() {
                 )}
               </div>
             </div>
+          ) : vistaAtual === 'rankings' ? (
+            <div className="w-full max-w-4xl mx-auto">
+              <RankingsView
+                xpUsuario={250}
+                ofensivaUsuario={5}
+                isPro={isProOuAdmin}
+                onAbrirAssinatura={() => {
+                  setMotivoModal('cabecalho');
+                  setModalAssinaturaAberto(true);
+                }}
+              />
+            </div>
+          ) : vistaAtual === 'configuracoes' ? (
+            <div className="w-full max-w-3xl mx-auto">
+              <ConfiguracoesView
+                isPro={isProOuAdmin}
+                onAbrirAssinatura={() => {
+                  setMotivoModal('cabecalho');
+                  setModalAssinaturaAberto(true);
+                }}
+                onResetarProgressoLocal={() => {
+                  Object.keys(localStorage)
+                    .filter((k) => k.startsWith('anticifras'))
+                    .forEach((k) => localStorage.removeItem(k));
+                }}
+              />
+            </div>
           ) : (
             // Layout do Afinador: Ocupa o espaço completo da área principal
             <div className="w-full max-w-3xl mx-auto">
@@ -148,6 +219,19 @@ export default function Home() {
           )}
         </main>
       </div>
+
+      <ModalAssinatura
+        isOpen={modalAssinaturaAberto}
+        onClose={() => setModalAssinaturaAberto(false)}
+        motivo={motivoModal}
+      />
+
+      <BotaoWhatsAppPro
+        plano={modoAcesso}
+        numeroWhatsApp={process.env.NEXT_PUBLIC_WHATSAPP_SUPORTE}
+      />
+
+      <SeletorModoDev modo={modoAcesso} aoMudarModo={aoMudarModoAcesso} />
     </div>
   );
 }
