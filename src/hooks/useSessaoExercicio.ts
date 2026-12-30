@@ -3,6 +3,7 @@ import { playSound, stopCurrentAudio } from '@/utils/audioPlayer';
 import { buscarExerciciosParaNo } from '@/utils/ajudaMundo1';
 import { fetchWorld2Exercises } from '@/utils/ajudaMundo2';
 import { fetchWorld3Exercises } from '@/utils/ajudaMundo3';
+import { fetchWorld4Exercises } from '@/utils/ajudaMundo4';
 
 export function useSessaoExercicio(
   noAtivo: string, 
@@ -25,6 +26,9 @@ export function useSessaoExercicio(
     }
     if (mundoAtual === 'world3' || mundoAtual === 'mundo3') {
       return fetchWorld3Exercises(noAtivo, etapaSelecionada);
+    }
+    if (mundoAtual === 'world4' || mundoAtual === 'mundo4') {
+      return fetchWorld4Exercises(noAtivo, etapaSelecionada);
     }
     return buscarExerciciosParaNo(noAtivo);
   };

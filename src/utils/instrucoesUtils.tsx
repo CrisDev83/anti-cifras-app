@@ -14,13 +14,23 @@ const ROTULO_PADRAO_SWING: Record<string, string> = {
 };
 
 export function obterInstrucaoDinamica(
-  exercicioAtual: any, 
-  etapaSelecionada: number, 
-  noAtivo: string, 
+  exercicioAtual: any,
+  etapaSelecionada: number,
+  noAtivo: string,
   rotuloAlvo: string,
   eMundoDois: boolean = false
 ) {
-  const noLower = noAtivo.toLowerCase();
+  const noLower = (noAtivo || '').toLowerCase();
+
+  // Mundo 4: Intervalos (instrução simples, sem nomenclatura)
+  if (noLower.includes('intervalo')) {
+    return (
+      <>
+        Ouça a referência do intervalo acima. Qual dos sons abaixo parece o{' '}
+        <span className="text-primary font-bold">início da referência</span>?
+      </>
+    );
+  }
 
   // 0. Regras para o Mundo 3 (Pulsação, Compasso, Duração de Figuras, Grooves/Estilos)
   if (noLower.includes('pulsacao')) {
@@ -142,10 +152,11 @@ export function obterInstrucaoDinamica(
 
   // 1. Instrução específica para a Etapa 3 de Altura (Mundo 1 / Geral)
   if (noLower.includes('altura') && etapaSelecionada === 3 && !eMundoDois) {
-    const direcaoTexto = (exercicioAtual?.alvo === 'AGUDA' || exercicioAtual?.alvo === 'ASCENDENTE') 
-      ? 'GRAVE -> AGUDO' 
-      : 'AGUDO -> GRAVE';
-      
+    const direcaoTexto =
+      exercicioAtual?.alvo === 'AGUDA' || exercicioAtual?.alvo === 'ASCENDENTE'
+        ? 'GRAVE -> AGUDO'
+        : 'AGUDO -> GRAVE';
+
     return (
       <>
         Ouça os dois sons. Qual deles faz o movimento{' '}
@@ -165,7 +176,13 @@ export function obterInstrucaoDinamica(
   }
 
   // 3. Instrução específica para a Etapa 3 de Intensidade, Timbre e Densidade
-  if ((noLower.includes('intensidade') || noLower.includes('timbre') || noLower.includes('densidade')) && etapaSelecionada === 3 && !eMundoDois) {
+  if (
+    (noLower.includes('intensidade') ||
+      noLower.includes('timbre') ||
+      noLower.includes('densidade')) &&
+    etapaSelecionada === 3 &&
+    !eMundoDois
+  ) {
     return (
       <>
         Ouça os dois sons. Qual deles corresponde a{' '}
@@ -179,35 +196,85 @@ export function obterInstrucaoDinamica(
     switch (noLower) {
       case 'ritmo':
         if (etapaSelecionada === 2) {
-          return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">RITMO</span>?</>;
+          return (
+            <>
+              Ouça os dois sons. Qual deles representa o elemento{' '}
+              <span className="text-primary font-bold">RITMO</span>?
+            </>
+          );
         }
         if (etapaSelecionada === 3) {
-          return <>Ouça os dois sons. Qual deles <span className="text-primary font-bold">NÃO TEM O PRINCIPAL ELEMENTO RÍTMICO</span>?</>;
+          return (
+            <>
+              Ouça os dois sons. Qual deles{' '}
+              <span className="text-primary font-bold">NÃO TEM O PRINCIPAL ELEMENTO RÍTMICO</span>?
+            </>
+          );
         }
-        return <>Ouça os dois sons. Qual deles é um <span className="text-primary font-bold">SOM PERCUSSIVO</span>?</>;
+        return (
+          <>
+            Ouça os dois sons. Qual deles é um{' '}
+            <span className="text-primary font-bold">SOM PERCUSSIVO</span>?
+          </>
+        );
       case 'melodia':
         if (etapaSelecionada === 2) {
-          return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">MELODIA</span>?</>;
+          return (
+            <>
+              Ouça os dois sons. Qual deles representa o elemento{' '}
+              <span className="text-primary font-bold">MELODIA</span>?
+            </>
+          );
         }
         if (etapaSelecionada === 3) {
-          return <>Ouça os dois sons. Qual deles <span className="text-primary font-bold">NÃO TEM O PRINCIPAL ELEMENTO MELÓDICO</span>?</>;
+          return (
+            <>
+              Ouça os dois sons. Qual deles{' '}
+              <span className="text-primary font-bold">NÃO TEM O PRINCIPAL ELEMENTO MELÓDICO</span>?
+            </>
+          );
         }
-        return <>Ouça os dois sons. Qual deles é uma <span className="text-primary font-bold">NOTA SÓ</span>?</>;
+        return (
+          <>
+            Ouça os dois sons. Qual deles é uma{' '}
+            <span className="text-primary font-bold">NOTA SÓ</span>?
+          </>
+        );
       case 'harmonia':
         if (etapaSelecionada === 2) {
-          return <>Ouça os dois sons. Qual deles representa o elemento <span className="text-primary font-bold">HARMONIA</span>?</>;
+          return (
+            <>
+              Ouça os dois sons. Qual deles representa o elemento{' '}
+              <span className="text-primary font-bold">HARMONIA</span>?
+            </>
+          );
         }
         if (etapaSelecionada === 3) {
-          return <>Ouça os dois sons. Qual deles <span className="text-primary font-bold">NÃO TEM O PRINCIPAL ELEMENTO HARMÔNICO</span>?</>;
+          return (
+            <>
+              Ouça os dois sons. Qual deles{' '}
+              <span className="text-primary font-bold">NÃO TEM O PRINCIPAL ELEMENTO HARMÔNICO</span>?
+            </>
+          );
         }
-        return <>Ouça os dois sons. Qual deles traz <span className="text-primary font-bold">VÁRIAS NOTAS JUNTAS</span>?</>;
+        return (
+          <>
+            Ouça os dois sons. Qual deles traz{' '}
+            <span className="text-primary font-bold">VÁRIAS NOTAS JUNTAS</span>?
+          </>
+        );
       default:
         return <>Ouça os dois sons e escolha a resposta correta.</>;
     }
   }
 
   // 5. Regra geral para Altura, Duração e Intensidade nas etapas 2 ou 3
-  if ((noLower.includes('altura') || noLower.includes('dura') || noLower.includes('intensidade')) && (etapaSelecionada === 2 || etapaSelecionada === 3)) {
+  if (
+    (noLower.includes('altura') ||
+      noLower.includes('dura') ||
+      noLower.includes('intensidade')) &&
+    (etapaSelecionada === 2 || etapaSelecionada === 3)
+  ) {
     return (
       <>
         Ouça os dois sons. Qual deles possui o som mais{' '}
@@ -220,7 +287,9 @@ export function obterInstrucaoDinamica(
   return (
     <>
       Ouça os dois sons. Qual deles{' '}
-      {noLower.includes('timbre') || noLower.includes('densidade') ? 'é o som' : 'possui o som mais'}{' '}
+      {noLower.includes('timbre') || noLower.includes('densidade')
+        ? 'é o som'
+        : 'possui o som mais'}{' '}
       <span className="text-primary font-bold">{rotuloAlvo}</span>?
     </>
   );
