@@ -1,20 +1,13 @@
 import { ExercicioIntervalo } from './types';
 
 type TipoIntervalo = 'TERCA_MAIOR' | 'QUINTA_JUSTA';
-type InstrumentoSf =
-  | 'violao'
-  | 'guitarra'
-  | 'piano'
-  | 'cordas'
-  | 'violino'
-  | 'sax'
-  | 'trompete';
-type ModoSf = 'ascendente' | 'descendente' | 'harmonico';
+type Tom = 'C' | 'G' | 'D';
+type InstrumentoMp3 = 'piano' | 'sax';
 
-const SEMITONS_POR_INTERVALO: Record<TipoIntervalo, 4 | 7> = {
-  TERCA_MAIOR: 4,
-  QUINTA_JUSTA: 7,
-};
+interface ReferenciaMp3 {
+  tom: Tom;
+  src: string;
+}
 
 const LABEL_INTERVALO: Record<TipoIntervalo, string> = {
   TERCA_MAIOR: 'Terça Maior',
@@ -23,67 +16,74 @@ const LABEL_INTERVALO: Record<TipoIntervalo, string> = {
 
 const MUSICA_REFERENCIA: Record<TipoIntervalo, string> = {
   TERCA_MAIOR: 'Eu sei que vou te amar',
-  QUINTA_JUSTA: 'Tema de abertura clássico',
+  QUINTA_JUSTA: 'Estrela de cinco pontas',
 };
 
-const REFERENCIAS_MP3: Record<TipoIntervalo, Array<{ tom: string; src: string }>> = {
+const REFERENCIAS_MP3: Record<TipoIntervalo, ReferenciaMp3[]> = {
   TERCA_MAIOR: [
-    { tom: 'C', src: '/audio/intervalo/etapa1/ref-terca-maior-c.mp3' },
-    { tom: 'G', src: '/audio/intervalo/etapa1/ref-terca-maior-g.mp3' },
-    { tom: 'D', src: '/audio/intervalo/etapa1/ref-terca-maior-d.mp3' },
+    { tom: 'C', src: '/audio/intervalos/etapa1/referencia/euSei_C.mp3' },
+    { tom: 'G', src: '/audio/intervalos/etapa1/referencia/euSei_G.mp3' },
+    { tom: 'D', src: '/audio/intervalos/etapa1/referencia/euSei_D.mp3' },
   ],
   QUINTA_JUSTA: [
-    { tom: 'C', src: '/audio/intervalo/etapa1/ref-quinta-justa-c.mp3' },
-    { tom: 'G', src: '/audio/intervalo/etapa1/ref-quinta-justa-g.mp3' },
-    { tom: 'D', src: '/audio/intervalo/etapa1/ref-quinta-justa-d.mp3' },
+    { tom: 'C', src: '/audio/intervalos/etapa1/referencia/esTrela_C.mp3' },
+    { tom: 'G', src: '/audio/intervalos/etapa1/referencia/esTrela_G.mp3' },
+    { tom: 'D', src: '/audio/intervalos/etapa1/referencia/esTrela_D.mp3' },
   ],
 };
 
-const TONS_DISPONIVEIS = ['C', 'D', 'E', 'F', 'G', 'A'];
-const INSTRUMENTOS_DISPONIVEIS: InstrumentoSf[] = [
-  'violao',
-  'guitarra',
-  'piano',
-  'cordas',
-  'violino',
-  'sax',
-  'trompete',
-];
+const AMOSTRAS_MP3: Record<InstrumentoMp3, Record<TipoIntervalo, Record<Tom, string>>> = {
+  piano: {
+    TERCA_MAIOR: {
+      C: '/audio/intervalos/etapa1/piano3M-C.mp3',
+      D: '/audio/intervalos/etapa1/piano3M-D.mp3',
+      G: '/audio/intervalos/etapa1/piano3M-G.mp3',
+    },
+    QUINTA_JUSTA: {
+      C: '/audio/intervalos/etapa1/piano5j-C.mp3',
+      D: '/audio/intervalos/etapa1/piano5j-D.mp3',
+      G: '/audio/intervalos/etapa1/piano5j-G.mp3',
+    },
+  },
+  sax: {
+    TERCA_MAIOR: {
+      C: '/audio/intervalos/etapa1/sax3M-C.mp3',
+      D: '/audio/intervalos/etapa1/sax3M-D.mp3',
+      G: '/audio/intervalos/etapa1/sax3M-G.mp3',
+    },
+    QUINTA_JUSTA: {
+      C: '/audio/intervalos/etapa1/sax5j-C.mp3',
+      D: '/audio/intervalos/etapa1/sax5j-D.mp3',
+      G: '/audio/intervalos/etapa1/sax5j-G.mp3',
+    },
+  },
+};
+
+const INSTRUMENTOS_DISPONIVEIS: InstrumentoMp3[] = ['piano', 'sax'];
 
 function pegarAleatorio<T>(lista: T[]): T {
   return lista[Math.floor(Math.random() * lista.length)];
-}
-
-function criarSrcSf(
-  instrumento: InstrumentoSf,
-  tom: string,
-  intervalo: TipoIntervalo,
-  modo: ModoSf = 'ascendente'
-): string {
-  const semitons = SEMITONS_POR_INTERVALO[intervalo];
-  return `sf:${instrumento}:${tom}:${semitons}:${modo}`;
 }
 
 export const gerarEtapaUmIntervalos = (): ExercicioIntervalo[] => {
   const alvos: TipoIntervalo[] = ['TERCA_MAIOR', 'QUINTA_JUSTA'];
   const exerciciosBrutos: Omit<ExercicioIntervalo, 'id'>[] = [];
 
-  // 1. Contraste obrigatório: 3ª Maior vs. 5ª Justa SEMPRE na mesma tonalidade
-  for (const alvo of alvos) {
+  // 1. Contraste (4 questões, mesmo tom da referência e mesmo instrumento no par)
+  for (let i = 0; i < 4; i++) {
+    const alvo = alvos[i % alvos.length];
     const outro: TipoIntervalo = alvo === 'TERCA_MAIOR' ? 'QUINTA_JUSTA' : 'TERCA_MAIOR';
 
     const ref = pegarAleatorio(REFERENCIAS_MP3[alvo]);
-    const tomComparacao = pegarAleatorio(TONS_DISPONIVEIS);
     const instrumento = pegarAleatorio(INSTRUMENTOS_DISPONIVEIS);
-    const modo: ModoSf = pegarAleatorio(['ascendente', 'harmonico']);
 
-    const srcCorreto = criarSrcSf(instrumento, tomComparacao, alvo, modo);
-    const srcDistrator = criarSrcSf(instrumento, tomComparacao, outro, modo);
+    const srcCorreto = AMOSTRAS_MP3[instrumento][alvo][ref.tom];
+    const srcDistrator = AMOSTRAS_MP3[instrumento][outro][ref.tom];
     const corretoEmA = Math.random() < 0.5;
 
     exerciciosBrutos.push({
       stage: 1,
-      intervaloLabel: `${LABEL_INTERVALO[alvo]} (tom ${tomComparacao})`,
+      intervaloLabel: `${LABEL_INTERVALO[alvo]} (tom ${ref.tom})`,
       musicaReferencia: MUSICA_REFERENCIA[alvo],
       instrucao: `Qual dos dois sons é ${LABEL_INTERVALO[alvo].toLowerCase()}, como na referência?`,
       referenceAudio: {
@@ -102,18 +102,15 @@ export const gerarEtapaUmIntervalos = (): ExercicioIntervalo[] => {
     });
   }
 
-  // 2. Caso IGUAL: ambos com o mesmo intervalo e mesma tonalidade
+  // 2. Caso IGUAL (1 questão, mesmo intervalo, tom e instrumento)
   const alvoIgual = pegarAleatorio(alvos);
   const refIgual = pegarAleatorio(REFERENCIAS_MP3[alvoIgual]);
-  const tomIgual = pegarAleatorio(TONS_DISPONIVEIS);
   const instrumentoIgual = pegarAleatorio(INSTRUMENTOS_DISPONIVEIS);
-  const modoIgual: ModoSf = 'ascendente';
-
-  const srcIgual = criarSrcSf(instrumentoIgual, tomIgual, alvoIgual, modoIgual);
+  const srcIgual = AMOSTRAS_MP3[instrumentoIgual][alvoIgual][refIgual.tom];
 
   exerciciosBrutos.push({
     stage: 1,
-    intervaloLabel: `${LABEL_INTERVALO[alvoIgual]} (tom ${tomIgual})`,
+    intervaloLabel: `${LABEL_INTERVALO[alvoIgual]} (tom ${refIgual.tom})`,
     musicaReferencia: MUSICA_REFERENCIA[alvoIgual],
     instrucao: `Qual dos dois sons é ${LABEL_INTERVALO[alvoIgual].toLowerCase()}, como na referência?`,
     referenceAudio: {

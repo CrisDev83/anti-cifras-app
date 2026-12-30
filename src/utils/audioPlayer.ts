@@ -40,7 +40,23 @@ const INSTRUMENTOS_SOUNDFONT: Record<string, string> = {
   acoustic_grand_piano: 'acoustic_grand_piano',
   cordas: 'string_ensemble_1',
   string_ensemble_1: 'string_ensemble_1',
+  violino: 'violin',
+  violin: 'violin',
   viola: 'viola',
+  sax: 'alto_sax',
+  alto_sax: 'alto_sax',
+  trompete: 'trumpet',
+  trumpet: 'trumpet',
+};
+
+const GANHO_POR_INSTRUMENTO: Record<string, number> = {
+  acoustic_guitar_nylon: 2.3,
+  string_ensemble_1: 2.2,
+  violin: 2.1,
+  viola: 2.1,
+  alto_sax: 1.9,
+  acoustic_grand_piano: 1.8,
+  trumpet: 1.7,
 };
 
 function obterContextoSoundfont(): AudioContext | null {
@@ -105,7 +121,7 @@ function parsearSpecSoundfont(audioSrc: string) {
   // Exemplo: sf:violao:C:4:ascendente
   const partes = audioSrc.split(':');
   const apelido = (partes[1] || 'violao').toLowerCase();
-  const instrumento = INSTRUMENTOS_SOUNDFONT[apelido] || partes[1] || 'acoustic_guitar_nylon';
+  const instrumento = INSTRUMENTOS_SOUNDFONT[apelido] || 'acoustic_grand_piano';
   const tomRaw = (partes[2] || 'C').toUpperCase();
   const semitons = Number(partes[3] ?? 4);
   const modo = (partes[4] || 'ascendente').toLowerCase();
@@ -136,7 +152,16 @@ async function tocarIntervaloSoundfont(audioSrc: string, volume: number) {
   const { instrumento, raizMidi, alvoMidi, modo } = parsearSpecSoundfont(audioSrc);
 
   try {
-    const player = await carregarInstrumentoSoundfont(instrumento);
+    let player: Player;
+    try {
+      player = await carregarInstrumentoSoundfont(instrumento);
+    } catch {
+      if (instrumento === 'acoustic_grand_piano') {
+        throw new Error('Falha ao carregar fallback acoustic_grand_piano.');
+      }
+      player = await carregarInstrumentoSoundfont('acoustic_grand_piano');
+    }
+
     if (currentSoundfontKey !== audioSrc) return;
 
     const ctx = obterContextoSoundfont();
@@ -144,7 +169,8 @@ async function tocarIntervaloSoundfont(audioSrc: string, volume: number) {
       await ctx.resume();
     }
 
-    const ganho = Math.max(0.05, Math.min(2.0, volume * 1.4));
+    const multiplicador = GANHO_POR_INSTRUMENTO[instrumento] ?? 1.9;
+    const ganho = Math.max(0.05, Math.min(2.8, volume * multiplicador));
 
     if (modo === 'harmonico') {
       const h1 = player.play(raizMidi, undefined, { gain: ganho, duration: 1.5 });
