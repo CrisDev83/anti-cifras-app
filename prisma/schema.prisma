@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Plan {
+  free
+  pro
+}
+
+model User {
+  id                 String              @id @default(cuid())
+  name               String?
+  email              String              @unique
+  image              String?
+  plan               Plan                @default(free)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  progress           UserProgress?
+  completedExercises CompletedExercise[]
+}
+
+model UserProgress {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  xp           Int      @default(0)
+  streak       Int      @default(0)
+  hearts       Int      @default(5)
+  currentWorld String   @default("mundo1")
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model CompletedExercise {
+  id          String   @id @default(cuid())
+  userId      String
+  world       String
+  exerciseId  String
+  completedAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, world, exerciseId])
+}

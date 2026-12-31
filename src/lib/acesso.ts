@@ -1,31 +1,6 @@
 // src/lib/acesso.ts
 
-export type ModoAcesso = 'gratuito' | 'pro' | 'admin';
-
-export const CHAVE_MODO_TESTE = 'anticifras:modo_acesso_dev';
-
-export function modoTesteHabilitado(): boolean {
-  // Em desenvolvimento fica liberado; em produção só se você ligar explicitamente
-  if (process.env.NODE_ENV !== 'production') return true;
-  return process.env.NEXT_PUBLIC_MODO_DEV === 'true';
-}
-
-export function lerModoAcessoInicial(): ModoAcesso {
-  if (typeof window === 'undefined') return 'gratuito';
-  if (!modoTesteHabilitado()) return 'gratuito';
-
-  const salvo = window.localStorage.getItem(CHAVE_MODO_TESTE);
-  if (salvo === 'admin' || salvo === 'pro' || salvo === 'gratuito') {
-    return salvo;
-  }
-  return 'gratuito';
-}
-
-export function salvarModoAcesso(modo: ModoAcesso): void {
-  if (typeof window === 'undefined') return;
-  if (!modoTesteHabilitado()) return;
-  window.localStorage.setItem(CHAVE_MODO_TESTE, modo);
-}
+export type ModoAcesso = 'gratuito' | 'pro';
 
 export function noEhGratuito(mundoAtual: string, noId: string): boolean {
   const id = (noId || '').toLowerCase();
@@ -54,7 +29,7 @@ export function podeAcessarNo(
   noId: string,
   modo: ModoAcesso
 ): boolean {
-  if (modo === 'admin' || modo === 'pro') return true;
+  if (modo === 'pro') return true;
   return noEhGratuito(mundoAtual, noId);
 }
 
@@ -64,7 +39,7 @@ export function podeAcessarEtapa(
   etapa: number,
   modo: ModoAcesso
 ): boolean {
-  if (modo === 'admin' || modo === 'pro') return true;
+  if (modo === 'pro') return true;
 
   const id = (noId || '').toLowerCase();
 

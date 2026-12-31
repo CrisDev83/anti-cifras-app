@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 
+const isDev = process.env.NODE_ENV === "development";
+
 function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const searchParams = useSearchParams();
@@ -14,6 +16,15 @@ function LoginForm() {
     try {
       setIsLoading(true);
       await signIn("google", { callbackUrl: "/" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDevLogin = async (email: string) => {
+    try {
+      setIsLoading(true);
+      await signIn("dev-seed", { email, callbackUrl: "/" });
     } finally {
       setIsLoading(false);
     }
@@ -54,6 +65,32 @@ function LoginForm() {
           Entre com Facebook (em breve)
         </button>
       </div>
+
+      {isDev && (
+        <div className="mt-6 border-t border-outline-variant pt-5 space-y-2">
+          <p className="text-center text-[11px] uppercase tracking-wider text-on-surface-variant/80">
+            Contas de teste (Dev)
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => handleDevLogin("aluno.free@teste.local")}
+              disabled={isLoading}
+              className="rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-xs font-medium text-on-surface transition hover:border-primary hover:text-primary disabled:opacity-60 cursor-pointer"
+            >
+              Aluno Free
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDevLogin("aluno.pro@teste.local")}
+              disabled={isLoading}
+              className="rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2 text-xs font-medium text-on-surface transition hover:border-primary hover:text-primary disabled:opacity-60 cursor-pointer"
+            >
+              Aluno Pro
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 text-center">
         <Link

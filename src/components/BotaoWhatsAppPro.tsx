@@ -1,6 +1,6 @@
 'use client';
 
-type PlanoUsuario = 'gratuito' | 'pro' | 'admin';
+type PlanoUsuario = 'gratuito' | 'pro';
 
 interface BotaoWhatsAppProProps {
   plano: PlanoUsuario;
@@ -13,7 +13,7 @@ export function BotaoWhatsAppPro({
   numeroWhatsApp = '5547999999999',
   mensagemPadrao = 'Olá! Sou assinante Pro do Anti-Cifras e preciso de suporte.',
 }: BotaoWhatsAppProProps) {
-  const temAcesso = plano === 'pro' || plano === 'admin';
+  const temAcesso = plano === 'pro';
   if (!temAcesso) return null;
 
   const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagemPadrao)}`;

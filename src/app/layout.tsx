@@ -14,7 +14,7 @@ export default function RootLayout({
 }) {
   // Temporário: quando o Auth.js estiver ligado, virá da sessão no servidor.
   // Por enquanto, pode testar trocando para "gratuito" ou "pro".
-  const planoAtual: "gratuito" | "pro" | "admin" = "gratuito";
+  const planoAtual: "gratuito" | "pro" = "gratuito";
 
   return (
     <html lang="pt-BR" className="dark">
