@@ -11,6 +11,21 @@ enum Plan {
   pro
 }
 
+enum BillingProvider {
+  manual
+  stripe
+  mercadopago
+  asaas
+}
+
+enum SubscriptionStatus {
+  active
+  trialing
+  past_due
+  canceled
+  expired
+}
+
 model User {
   id                 String              @id @default(cuid())
   name               String?
@@ -21,6 +36,24 @@ model User {
   updatedAt          DateTime            @updatedAt
   progress           UserProgress?
   completedExercises CompletedExercise[]
+  subscriptions      Subscription[]
+}
+
+model Subscription {
+  id                 String             @id @default(cuid())
+  userId             String
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider           BillingProvider    @default(manual)
+  status             SubscriptionStatus @default(active)
+  externalCustomerId String?
+  externalSubId      String?
+  currentPeriodEnd   DateTime?
+  canceledAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([userId])
+  @@index([externalSubId])
 }
 
 model UserProgress {
