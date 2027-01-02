@@ -1,25 +1,48 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { playSound, stopCurrentAudio } from '@/utils/audioPlayer';
 import { buscarExerciciosParaNo } from '@/utils/ajudaMundo1';
 import { fetchWorld2Exercises } from '@/utils/ajudaMundo2';
 import { fetchWorld3Exercises } from '@/utils/ajudaMundo3';
 import { fetchWorld4Exercises } from '@/utils/ajudaMundo4';
 
+// Meta atual de teste (trocar para 20 quando a etapa final tiver 20 exercícios)
+const META_ACERTOS_ETAPA = 5;
+
 export function useSessaoExercicio(
-  noAtivo: string, 
-  mundoAtual: string, 
-  etapaSelecionada: number = 1, 
-  aoConcluirEtapa?: (noId: string, etapa: number) => void ) {
+  noAtivo: string,
+  mundoAtual: string,
+  etapaSelecionada: number = 1,
+  aoConcluirEtapa?: (noId: string, etapa: number) => void
+) {
   const [exerciciosEtapa, setExerciciosEtapa] = useState<any[]>([]);
   const [indiceAtual, setIndiceAtual] = useState(0);
   const [opcaoSelecionada, setOpcaoSelecionada] = useState<string | null>(null);
-  const [vidas, setVidas] = useState(5);
-  const [xp, setXp] = useState(250);
+  const [vidas, setVidas] = useState(3);
+  const [xp, setXp] = useState(0);
+  const [acertos, setAcertos] = useState(0);
   const [erros, setErros] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [mostrarModalConclusao, setMostrarModalConclusao] = useState(false);
 
-  // Função centralizada para ir buscar os exercícios corretos
+  const ultimoExercicioIdRef = useRef<string | number | null>(null);
+  const jaConcluiuEtapaRef = useRef(false);
+
+  const persistirProgresso = (xpDelta: number) => {
+    fetch('/api/progress', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify({ xpDelta }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) {
+          window.dispatchEvent(new Event('anticifras:progress-updated'));
+        }
+      })
+      .catch(() => {});
+  };
+
   const carregarExercicios = () => {
     if (mundoAtual === 'world2' || mundoAtual === 'mundo2') {
       return fetchWorld2Exercises(noAtivo);
@@ -33,107 +56,130 @@ export function useSessaoExercicio(
     return buscarExerciciosParaNo(noAtivo);
   };
 
-  useEffect(() => {
-    stopCurrentAudio();
+  const montarListaExercicios = () => {
     const todosExercicios = carregarExercicios();
-    
-    // Filtro estrito por etapa (suportando 'stage' ou 'etapa')
+
     const filtrados = todosExercicios.filter((ex: any) => {
       const etapaEx = ex.stage !== undefined ? ex.stage : (ex.etapa !== undefined ? ex.etapa : 1);
       return Number(etapaEx) === Number(etapaSelecionada);
     });
 
-    // Se não houver exercícios filtrados especificamente para a E2 ou E3, 
-    // separamos a lista total em fatias para garantir que cada etapa tem o seu conteúdo único
     let exerciciosFinais = filtrados;
     if (exerciciosFinais.length === 0 && todosExercicios.length > 0) {
       const tamanhoFatia = Math.ceil(todosExercicios.length / 3);
       const inicio = (etapaSelecionada - 1) * tamanhoFatia;
       exerciciosFinais = todosExercicios.slice(inicio, inicio + tamanhoFatia);
-      // Fallback extremo caso a fatia fique vazia
       if (exerciciosFinais.length === 0) {
         exerciciosFinais = todosExercicios;
       }
     }
 
-    setExerciciosEtapa(exerciciosFinais);
+    return exerciciosFinais;
+  };
+
+  const sortearProximoIndice = (lista: any[], atual: number) => {
+    if (lista.length <= 1) return 0;
+
+    const candidatos = lista
+      .map((_, idx) => idx)
+      .filter((idx) => {
+        if (idx === atual) return false;
+        const itemId = lista[idx]?.id ?? idx;
+        return itemId !== ultimoExercicioIdRef.current;
+      });
+
+    const pool = candidatos.length > 0 ? candidatos : lista.map((_, idx) => idx).filter((idx) => idx !== atual);
+    const sorteado = pool[Math.floor(Math.random() * pool.length)];
+    return sorteado ?? 0;
+  };
+
+  useEffect(() => {
+    stopCurrentAudio();
+    const lista = montarListaExercicios();
+    setExerciciosEtapa(lista);
     setIndiceAtual(0);
+    setXp(0);
+    setAcertos(0);
+    setErros(0);
     setOpcaoSelecionada(null);
+    setFeedback(null);
+    setMostrarModalConclusao(false);
+    jaConcluiuEtapaRef.current = false;
+    ultimoExercicioIdRef.current = lista[0]?.id ?? 0;
   }, [noAtivo, mundoAtual, etapaSelecionada]);
 
-  // Efeito corretor: Regista a conclusão da etapa assim que o modal de conclusão é ativado
-    useEffect(() => {
-      if (mostrarModalConclusao && aoConcluirEtapa) {
-        aoConcluirEtapa(noAtivo, etapaSelecionada);
-      }
-    }, [mostrarModalConclusao, noAtivo, etapaSelecionada, aoConcluirEtapa]);
+  useEffect(() => {
+    if (mostrarModalConclusao && acertos >= META_ACERTOS_ETAPA && !jaConcluiuEtapaRef.current) {
+      jaConcluiuEtapaRef.current = true;
+      aoConcluirEtapa?.(noAtivo, etapaSelecionada);
+    }
+  }, [mostrarModalConclusao, acertos, noAtivo, etapaSelecionada, aoConcluirEtapa]);
 
   const exercicioAtual = exerciciosEtapa[indiceAtual];
+  const metaEtapa = Math.min(META_ACERTOS_ETAPA, Math.max(1, exerciciosEtapa.length || META_ACERTOS_ETAPA));
+
+  const aoReiniciarEtapa = () => {
+    stopCurrentAudio();
+    const lista = montarListaExercicios();
+    setMostrarModalConclusao(false);
+    setFeedback(null);
+    setExerciciosEtapa(lista);
+    setIndiceAtual(0);
+    setXp(0);
+    setAcertos(0);
+    setErros(0);
+    setVidas(3);
+    setOpcaoSelecionada(null);
+    jaConcluiuEtapaRef.current = false;
+    ultimoExercicioIdRef.current = lista[0]?.id ?? 0;
+  };
 
   const aoVerificar = () => {
-    if (!opcaoSelecionada) {
+    if (!opcaoSelecionada || !exercicioAtual) {
       alert('Selecione uma opção antes de verificar!');
       return;
     }
 
     stopCurrentAudio();
+    ultimoExercicioIdRef.current = exercicioAtual?.id ?? indiceAtual;
 
-    // Suporta tanto 'correctAnswer' quanto 'respostaCerta' ou 'respostaCorreta'
-    const respostaCorretaReal = exercicioAtual?.correctAnswer || exercicioAtual?.respostaCerta || exercicioAtual?.respostaCorreta;
+    const respostaCorretaReal =
+      exercicioAtual?.correctAnswer || exercicioAtual?.respostaCerta || exercicioAtual?.respostaCorreta;
 
-    // Validação inteligente e flexível para casos especiais (como a Etapa 3 de som igual)
     let estaCorreto = false;
     if (exercicioAtual?.alvo === 'IGUAL' || respostaCorretaReal === 'EQUAL' || respostaCorretaReal === 'IGUAL') {
       estaCorreto = ['C', '3', 'IGUAL', 'EQUAL', 'c'].includes(opcaoSelecionada);
     } else {
-      estaCorreto = (opcaoSelecionada === respostaCorretaReal);
+      estaCorreto = opcaoSelecionada === respostaCorretaReal;
     }
+
+    const novoTotalAcertos = estaCorreto ? acertos + 1 : acertos;
+    const novoXpEtapa = estaCorreto ? xp + 10 : xp - 10;
 
     if (estaCorreto) {
       setFeedback('Correto! +10 XP');
-      setXp(anterior => anterior + 10);
+      setAcertos(novoTotalAcertos);
+      setXp(novoXpEtapa);
     } else {
-      setFeedback('Incorreto!');
-      setErros(anterior => anterior + 1);
-      setVidas(anterior => Math.max(0, anterior - 1));
+      setFeedback('Incorreto! -10 XP');
+      setErros((anterior) => anterior + 1);
+      setXp(novoXpEtapa);
+      setVidas((anterior) => Math.max(0, anterior - 1));
     }
 
     setTimeout(() => {
       setFeedback(null);
-      if (indiceAtual < exerciciosEtapa.length - 1) {
-        setIndiceAtual(anterior => anterior + 1);
-        setOpcaoSelecionada(null);
-      } else {
+      setOpcaoSelecionada(null);
+
+      if (novoTotalAcertos >= metaEtapa) {
+        persistirProgresso(novoXpEtapa);
         setMostrarModalConclusao(true);
+        return;
       }
+
+      const proximoIndice = sortearProximoIndice(exerciciosEtapa, indiceAtual);
+      setIndiceAtual(proximoIndice);
     }, 1000);
-  };
-
-  const aoReiniciarEtapa = () => {
-    stopCurrentAudio();
-    setMostrarModalConclusao(false);
-    
-    const todosExercicios = carregarExercicios();
-    const filtrados = todosExercicios.filter((ex: any) => {
-      const etapaEx = ex.stage !== undefined ? ex.stage : (ex.etapa !== undefined ? ex.etapa : 1);
-      return Number(etapaEx) === Number(etapaSelecionada);
-    });
-
-    let exerciciosFinais = filtrados;
-    if (exerciciosFinais.length === 0 && todosExercicios.length > 0) {
-      const tamanhoFatia = Math.ceil(todosExercicios.length / 3);
-      const inicio = (etapaSelecionada - 1) * tamanhoFatia;
-      exerciciosFinais = todosExercicios.slice(inicio, inicio + tamanhoFatia);
-      if (exerciciosFinais.length === 0) {
-        exerciciosFinais = todosExercicios;
-      }
-    }
-
-    setExerciciosEtapa(exerciciosFinais);
-    setIndiceAtual(0);
-    setErros(0);
-    setVidas(5);
-    setOpcaoSelecionada(null);
   };
 
   return {
@@ -144,11 +190,13 @@ export function useSessaoExercicio(
     setOpcaoSelecionada,
     vidas,
     xp,
+    acertos,
     erros,
+    metaEtapa,
     feedback,
     mostrarModalConclusao,
     tocarSom: playSound,
     aoVerificar,
-    aoReiniciarEtapa
+    aoReiniciarEtapa,
   };
 }

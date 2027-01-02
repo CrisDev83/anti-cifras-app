@@ -23,7 +23,7 @@ export async function resetUserProgress(userId: string) {
     prisma.completedExercise.deleteMany({ where: { userId } }),
     prisma.userProgress.updateMany({
       where: { userId },
-      data: { xp: 0, streak: 0, hearts: 5, currentWorld: "mundo1" },
+      data: { xp: 250, streak: 0, hearts: 5, currentWorld: "mundo1" },
     }),
   ]);
 

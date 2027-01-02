@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Plan } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
+import { isTesterEmail } from "@/lib/plan";
 import { resetUserProgress, toggleUserPlan } from "./actions";
+import { ConfirmSubmitButton } from "./ConfirmSubmitButton";
 
 interface AdminPageProps {
   searchParams: Promise<{ q?: string; plan?: string }>;
@@ -135,9 +137,16 @@ async function AdminContent({ searchParams }: AdminPageProps) {
                       <div className="text-xs opacity-70">{user.email}</div>
                     </td>
                     <td className="p-3">
-                      <span className="rounded-full border px-2.5 py-0.5 text-xs font-medium uppercase">
-                        {user.plan}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="rounded-full border px-2.5 py-0.5 text-xs font-medium uppercase">
+                          {user.plan}
+                        </span>
+                        {isTesterEmail(user.email) && (
+                          <span className="rounded-full border border-cyan-500/50 bg-cyan-500/10 px-2.5 py-0.5 text-xs font-medium uppercase text-cyan-300">
+                            Tester
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="p-3">
                       {user.progress?.xp ?? 0} XP · {user.progress?.streak ?? 0}d
@@ -151,12 +160,12 @@ async function AdminContent({ searchParams }: AdminPageProps) {
                             await toggleUserPlan(user.id, nextPlan);
                           }}
                         >
-                          <button
-                            type="submit"
+                          <ConfirmSubmitButton
+                            message={`Alterar o plano de ${user.email} para ${nextPlan.toUpperCase()}?`}
                             className="rounded-md border px-2.5 py-1 text-xs hover:bg-black/5"
                           >
                             Mudar para {nextPlan.toUpperCase()}
-                          </button>
+                          </ConfirmSubmitButton>
                         </form>
                         <form
                           action={async () => {
@@ -164,12 +173,12 @@ async function AdminContent({ searchParams }: AdminPageProps) {
                             await resetUserProgress(user.id);
                           }}
                         >
-                          <button
-                            type="submit"
+                          <ConfirmSubmitButton
+                            message={`Resetar todo o progresso de ${user.email}? Essa ação não pode ser desfeita.`}
                             className="rounded-md border px-2.5 py-1 text-xs hover:bg-black/5"
                           >
                             Resetar progresso
-                          </button>
+                          </ConfirmSubmitButton>
                         </form>
                       </div>
                     </td>

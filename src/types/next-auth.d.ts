@@ -8,6 +8,7 @@ declare module "next-auth" {
   interface Session {
     user: {
       plan?: UserPlan;
+      isTester?: boolean;
     } & DefaultSession["user"];
   }
 }

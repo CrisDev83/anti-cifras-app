@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { prisma } from "@/lib/prisma";
+import { getUserPlanFromDb, isTesterEmail } from "@/lib/plan";
 
 const isDev = process.env.NODE_ENV === "development";
 const devSeedEmails = new Set([
@@ -58,7 +59,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async jwt({ token, user, trigger }) {
       const email = user?.email ?? token.email;
 
-      if (email && (trigger === "signIn" || !token.plan || !token.userId)) {
+      if (email && (trigger === "signIn" || !token.userId)) {
         const dbUser = await prisma.user.upsert({
           where: { email },
           update: {
@@ -70,7 +71,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             name: user?.name ?? null,
             image: user?.image ?? null,
             progress: {
-              create: {},
+              create: {
+                xp: 250,
+              },
             },
           },
           select: {
@@ -80,7 +83,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         });
 
         token.userId = dbUser.id;
-        token.plan = dbUser.plan;
+        token.plan = await getUserPlanFromDb(dbUser.id);
+      } else if (typeof token.userId === "string") {
+        token.plan = await getUserPlanFromDb(token.userId);
       }
 
       if (!token.plan) {
@@ -95,6 +100,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           session.user.id = token.userId;
         }
         session.user.plan = token.plan === "pro" ? "pro" : "free";
+        session.user.isTester = isTesterEmail(session.user.email);
       }
       return session;
     },
