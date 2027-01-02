@@ -16,9 +16,9 @@ export const nosMundo1: ConfiguracaoNo[] = [
     icon: 'graphic_eq',
     left: '18%',
     top: '48%',
-    progress: '0/2',
+    progress: '0/3',
     etapasConcluidas: 0,
-    totalEtapas: 2,
+    totalEtapas: 3,
   },
   {
     id: 'duracao',
@@ -26,9 +26,9 @@ export const nosMundo1: ConfiguracaoNo[] = [
     icon: 'timer',
     left: '50%',
     top: '22%',
-    progress: '0/2',
+    progress: '0/3',
     etapasConcluidas: 0,
-    totalEtapas: 2,
+    totalEtapas: 3,
   },
   {
     id: 'intensidade',

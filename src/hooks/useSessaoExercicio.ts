@@ -26,6 +26,22 @@ export function useSessaoExercicio(
 
   const ultimoExercicioIdRef = useRef<string | number | null>(null);
   const jaConcluiuEtapaRef = useRef(false);
+  const filaIndicesRef = useRef<number[]>([]);
+
+  const embaralharIndices = (total: number, evitarPrimeiro?: number) => {
+    const indices = Array.from({ length: total }, (_, idx) => idx);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    if (total > 1 && evitarPrimeiro !== undefined && indices[0] === evitarPrimeiro) {
+      const trocaIdx = indices.findIndex((idx) => idx !== evitarPrimeiro);
+      if (trocaIdx > 0) {
+        [indices[0], indices[trocaIdx]] = [indices[trocaIdx], indices[0]];
+      }
+    }
+    return indices;
+  };
 
   const persistirProgresso = (xpDelta: number) => {
     fetch('/api/progress', {
@@ -77,27 +93,33 @@ export function useSessaoExercicio(
     return exerciciosFinais;
   };
 
-  const sortearProximoIndice = (lista: any[], atual: number) => {
+  const obterProximoIndiceDaFila = (lista: any[], atual: number, recolocarAtual: boolean) => {
     if (lista.length <= 1) return 0;
 
-    const candidatos = lista
-      .map((_, idx) => idx)
-      .filter((idx) => {
-        if (idx === atual) return false;
-        const itemId = lista[idx]?.id ?? idx;
-        return itemId !== ultimoExercicioIdRef.current;
-      });
+    let fila = filaIndicesRef.current.filter((idx) => idx !== atual && idx >= 0 && idx < lista.length);
 
-    const pool = candidatos.length > 0 ? candidatos : lista.map((_, idx) => idx).filter((idx) => idx !== atual);
-    const sorteado = pool[Math.floor(Math.random() * pool.length)];
-    return sorteado ?? 0;
+    if (recolocarAtual) {
+      fila.push(atual);
+    }
+
+    if (fila.length === 0) {
+      fila = embaralharIndices(lista.length, atual);
+    }
+
+    const proximo = fila.shift() ?? 0;
+    filaIndicesRef.current = fila;
+    return proximo;
   };
 
   useEffect(() => {
     stopCurrentAudio();
     const lista = montarListaExercicios();
+    const filaInicial = embaralharIndices(lista.length);
+    const primeiroIndice = filaInicial.shift() ?? 0;
+    filaIndicesRef.current = filaInicial;
+
     setExerciciosEtapa(lista);
-    setIndiceAtual(0);
+    setIndiceAtual(primeiroIndice);
     setXp(0);
     setAcertos(0);
     setErros(0);
@@ -105,7 +127,7 @@ export function useSessaoExercicio(
     setFeedback(null);
     setMostrarModalConclusao(false);
     jaConcluiuEtapaRef.current = false;
-    ultimoExercicioIdRef.current = lista[0]?.id ?? 0;
+    ultimoExercicioIdRef.current = lista[primeiroIndice]?.id ?? primeiroIndice;
   }, [noAtivo, mundoAtual, etapaSelecionada]);
 
   useEffect(() => {
@@ -121,17 +143,21 @@ export function useSessaoExercicio(
   const aoReiniciarEtapa = () => {
     stopCurrentAudio();
     const lista = montarListaExercicios();
+    const filaInicial = embaralharIndices(lista.length);
+    const primeiroIndice = filaInicial.shift() ?? 0;
+    filaIndicesRef.current = filaInicial;
+
     setMostrarModalConclusao(false);
     setFeedback(null);
     setExerciciosEtapa(lista);
-    setIndiceAtual(0);
+    setIndiceAtual(primeiroIndice);
     setXp(0);
     setAcertos(0);
     setErros(0);
     setVidas(3);
     setOpcaoSelecionada(null);
     jaConcluiuEtapaRef.current = false;
-    ultimoExercicioIdRef.current = lista[0]?.id ?? 0;
+    ultimoExercicioIdRef.current = lista[primeiroIndice]?.id ?? primeiroIndice;
   };
 
   const aoVerificar = () => {
@@ -177,7 +203,7 @@ export function useSessaoExercicio(
         return;
       }
 
-      const proximoIndice = sortearProximoIndice(exerciciosEtapa, indiceAtual);
+      const proximoIndice = obterProximoIndiceDaFila(exerciciosEtapa, indiceAtual, !estaCorreto);
       setIndiceAtual(proximoIndice);
     }, 1000);
   };
